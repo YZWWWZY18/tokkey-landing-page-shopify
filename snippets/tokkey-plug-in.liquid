@@ -1,0 +1,118 @@
+{% doc %}
+  Renders the "Local AI. Just plug in." section ported from the prototype homepage (.nx-sec): a
+  headline over one comparison image (setup without Tokkey vs. with Tokkey). Below 1024px the image
+  is shown as two stacked crops, one per half, so each stays readable.
+
+  @example
+  {% render 'tokkey-plug-in' %}
+{% enddoc %}
+
+{%- assign compare_url = 'tk-plug-compare.webp' | asset_url -%}
+
+<section class="nx-sec" id="plsec" aria-label="Local AI, just plug in">
+  <div class="nx-c">
+    <h2 class="nx-h"><span>Local AI.</span> <b>Just plug in<i>.</i></b></h2>
+    <figure class="nx-fig nx-pl">
+      <img src="{{ compare_url }}" width="1702" height="747" loading="lazy" decoding="async" alt="Without Tokkey you install a runtime, install packages, configure settings, choose a model by trial and error, then configure your workflow and reconnect tools, and start again on another computer. With Tokkey: plug in, automatic detection, recommended setup, ready to run. Model, runtime and tools are ready.">
+      {%- comment -%} Small screens: the same image cropped to its "without" and "with" halves {%- endcomment -%}
+      <div class="nx-mob" aria-hidden="true">
+        <div class="nx-crop"><img src="{{ compare_url }}" width="1702" height="747" alt="" loading="lazy" style="width:237.7%;margin-left:0%"></div>
+        <div class="nx-crop"><img src="{{ compare_url }}" width="1702" height="747" alt="" loading="lazy" style="width:174%;margin-left:-74%"></div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+{% stylesheet %}
+  /* Plug-in comparison (prototype .nx-sec): headline plus one full-width comparison image */
+  .nx-sec {
+    position: relative;
+    color: #f2f2f2;
+    padding-block: 112px 72px;
+    line-height: normal;
+  }
+
+  .nx-c {
+    width: min(81.354vw, 1562px);
+    margin: 0 auto;
+  }
+
+  .nx-h {
+    margin: 0;
+    font: 300 clamp(32px, 3.26vw, 62.638px)/1.22 'Geist', 'Inter', sans-serif;
+    letter-spacing: -.03em;
+    color: #808080;
+  }
+
+  .nx-h b {
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .nx-h i {
+    font-style: normal;
+    color: #4abe18;
+  }
+
+  .nx-fig {
+    position: relative;
+    margin: 56px 0 0;
+  }
+
+  /* Feather the image edges into the black page */
+  .nx-fig img {
+    display: block;
+    width: 104.74%;
+    max-width: none;
+    height: auto;
+    margin-left: -2.37%;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.2%, #000 97.8%, transparent), linear-gradient(180deg, transparent, #000 4%, #000 96%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent, #000 2.2%, #000 97.8%, transparent), linear-gradient(180deg, transparent, #000 4%, #000 96%, transparent);
+    mask-composite: intersect;
+  }
+
+  .nx-pl img {
+    width: 100.8%;
+    margin-left: -.4%;
+  }
+
+  .nx-mob {
+    display: none;
+  }
+
+  @media (max-width: 1023px) {
+    .nx-sec {
+      padding-block: 72px 40px;
+    }
+
+    .nx-c {
+      width: auto;
+      padding: 0 16px;
+    }
+
+    .nx-fig {
+      margin-top: 28px;
+    }
+
+    .nx-fig > img {
+      display: none;
+    }
+
+    .nx-mob {
+      display: grid;
+      gap: 12px;
+    }
+
+    .nx-crop {
+      overflow: hidden;
+      border-radius: 20px;
+    }
+
+    .nx-crop img {
+      display: block;
+      max-width: none;
+      height: auto;
+    }
+  }
+{% endstylesheet %}
