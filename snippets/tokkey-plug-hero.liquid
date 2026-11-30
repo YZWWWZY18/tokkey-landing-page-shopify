@@ -1,0 +1,368 @@
+{% doc %}
+  Renders the "Plug in. Run bigger AI." hero ported from the prototype homepage (Hero 10).
+  A full-viewport 1920×1080 stage, cover-scaled, holds layered device renders at different depths.
+  Once the hero is mostly in view the sequence plays on a timer: layers fly in, the fanned device
+  copies unfold, the headline rises, "AI" flicks through ten typefaces and the Tokkey keys light one
+  by one. Nothing is driven by scroll. Animation is driven by assets/tokkey-plug-hero.js.
+
+  @example
+  {% render 'tokkey-plug-hero' %}
+{% enddoc %}
+
+{% style %}
+  @font-face { font-family: 'HV Inter'; src: url({{ 'tk-hv-inter-400.woff2' | asset_url }}) format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'HV Inter'; src: url({{ 'tk-hv-inter-600.woff2' | asset_url }}) format('woff2'); font-style: normal; font-weight: 600; font-display: swap; }
+  @font-face { font-family: 'HV Playfair'; src: url({{ 'tk-hv-playfair.woff2' | asset_url }}) format('woff2'); font-style: normal; font-weight: 400; font-display: block; }
+  @font-face { font-family: 'HV Playfair'; src: url({{ 'tk-hv-playfair-i.woff2' | asset_url }}) format('woff2'); font-style: italic; font-weight: 400; font-display: block; }
+  @font-face { font-family: 'HV DMSerif'; src: url({{ 'tk-hv-dmserifdisplay-i.woff2' | asset_url }}) format('woff2'); font-style: italic; font-weight: 400; font-display: block; }
+  @font-face { font-family: 'HV Bodoni'; src: url({{ 'tk-hv-bodoni.woff2' | asset_url }}) format('woff2'); font-style: normal; font-weight: 400; font-display: block; }
+  @font-face { font-family: 'HV Bebas'; src: url({{ 'tk-hv-bebas.woff2' | asset_url }}) format('woff2'); font-style: normal; font-weight: 400; font-display: block; }
+  @font-face { font-family: 'HV Courier'; src: url({{ 'tk-hv-courier.woff2' | asset_url }}) format('woff2'); font-style: normal; font-weight: 400; font-display: block; }
+  @font-face { font-family: 'HV Cormorant'; src: url({{ 'tk-hv-cormorant.woff2' | asset_url }}) format('woff2'); font-style: normal; font-weight: 300; font-display: block; }
+  @font-face { font-family: 'HV Grotesk'; src: url({{ 'tk-hv-spacegrotesk.woff2' | asset_url }}) format('woff2'); font-style: normal; font-weight: 300; font-display: block; }
+  @font-face { font-family: 'HV Josefin'; src: url({{ 'tk-hv-josefin.woff2' | asset_url }}) format('woff2'); font-style: normal; font-weight: 300; font-display: block; }
+  @font-face { font-family: 'HV EBG'; src: url({{ 'tk-hv-ebgaramond-i.woff2' | asset_url }}) format('woff2'); font-style: italic; font-weight: 400; font-display: block; }
+{% endstyle %}
+
+<section id="plug-hero" aria-label="Plug in. Run bigger AI.">
+<tokkey-plug-hero class="x10">
+  <div class="x-pin">
+    <div class="x-view">
+      <div class="x-stage">
+        <div class="x-cam">
+          {%- comment -%} Far → near; data-z is depth in px (negative = further away) {%- endcomment -%}
+          <div class="x-ly" data-z="-900" data-k="bg">
+            <img src="{{ 'tk-x10-bg.webp' | asset_url }}" width="2112" height="1188" alt="">
+          </div>
+          <div class="x-ly" data-z="-880" data-k="dots"><canvas class="x-dots" width="2112" height="1188"></canvas></div>
+          {% render 'tokkey-plug-hero-device',
+            key: 'far',
+            z: -520,
+            matrix: '0.866025,-0.500000,0.500000,0.866025,-8.804688,-74.741455',
+            copies: '30.0000:436.16:341.97|15.0000:401.43:346.06|0.0000:0.00:0.00',
+            width: 763.0,
+            height: 763.0,
+            key_rect: '425.0,325.0,136.0,171.0'
+          %}
+          <div class="x-ly" data-z="0" data-k="shade"><div class="x-shade x-sh-top"></div></div>
+          <h2 class="x-hl" aria-label="Plug in. Run bigger AI.">
+            <span class="x-l1"><span class="x-w" style="--i:0">Plug</span> <span class="x-w" style="--i:1">in.</span></span><br class="x-mb">
+            <span class="x-l2"><span class="x-w" style="--i:2">Run</span> <span class="x-w" style="--i:3">bigger</span> <span class="x-w" style="--i:4"><span class="x-ai">AI</span><i>.</i></span></span>
+          </h2>
+          {% render 'tokkey-plug-hero-device',
+            key: 'laptop',
+            z: 260,
+            dy: -216,
+            matrix: '1.000000,0.000000,0.000000,1.000000,369.000000,-854.000000',
+            copies: '0.0000:0.00:0.00|15.0000:1371.00:652.62|30.0000:1372.74:655.67',
+            width: 3694.0,
+            height: 2079.0,
+            key_rect: '1225.3,1516.0,178.7,168.0',
+            alt: 'Tokkey plugged into a MacBook. Concept render'
+          %}
+          {% render 'tokkey-plug-hero-device',
+            key: 'front',
+            z: 420,
+            dy: -54,
+            matrix: '0.866025,0.500000,-0.500000,0.866025,233.669922,268.077881',
+            copies: '0.0000:0.00:0.00|15.0000:611.98:1390.18|38.5428:532.57:1317.18',
+            width: 1357.6,
+            height: 1018.2,
+            key_rect: '350.9,492.9,170.9,231.9',
+            alt: 'Tokkey plugged into a Mac mini. Concept render'
+          %}
+          <div class="x-ly" data-z="440" data-k="shade"><div class="x-shade x-sh-side"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="x-grain"></div>
+    <a class="x-dep" href="/products/tokkey-deposit-reservation">
+      Reserve for $5
+      {%- comment -%} Decorative arrow {%- endcomment -%}
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+</tokkey-plug-hero>
+</section>
+
+<script src="{{ 'tokkey-plug-hero.js' | asset_url }}" defer></script>
+
+{% stylesheet %}
+  /* Plug hero (prototype Hero 10): one viewport tall; the script plays the sequence on first view */
+  .x10 {
+    --x10-green: #4abe18;
+    --x10-ease: cubic-bezier(.2, .7, .1, 1);
+    position: relative;
+    display: block;
+    height: 100vh;
+    height: 100svh;
+    background: #000;
+    line-height: normal;
+    font-family: 'HV Inter', Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .x-pin {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    background: #000;
+  }
+
+  .x-view {
+    position: absolute;
+    inset: 0;
+    perspective: 1600px;
+    perspective-origin: 50% 45%;
+  }
+
+  /* 1920×1080 design frame, cover-scaled to the viewport by the script */
+  .x-stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1920px;
+    height: 1080px;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  /* Until the script fits the stage and starts the intro, the layers sit unscaled at their raw
+     positions; keep them invisible (opacity, so the headline stays in the accessibility tree) */
+  .x10:not(.x-ready) .x-stage {
+    opacity: 0;
+  }
+
+  .x-cam {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .x-ly {
+    position: absolute;
+    left: -96px;
+    top: -54px;
+    width: 2112px;
+    height: 1188px;
+    pointer-events: none;
+    transform-style: preserve-3d;
+    will-change: transform, opacity, filter;
+  }
+
+  .x-ly img,
+  .x-ly canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+  }
+
+  .x-dots {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Three copies per device, fanned apart; they unfold from the first copy on load */
+  .x-ly .x-cp {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .x-ly .x-cp img {
+    position: absolute;
+    max-width: none;
+  }
+
+  .x-ly .x-cp .x-rd {
+    left: 0;
+    top: 0;
+  }
+
+  .x-ly[data-k="far"] .x-rd {
+    filter: brightness(.5) contrast(.9);
+  }
+
+  /* Key lights: dim face underneath, glow on top; scroll cross-fades them */
+  .x-kd {
+    opacity: 1;
+    will-change: opacity;
+  }
+
+  .x-kg {
+    opacity: 0;
+    mix-blend-mode: screen;
+    filter: brightness(1.35) drop-shadow(0 0 6px #fff) drop-shadow(0 0 22px rgb(255 255 255 / .7)) drop-shadow(0 0 60px rgb(255 255 255 / .4));
+    will-change: opacity;
+  }
+
+  .x-shade {
+    position: absolute;
+    inset: -60px;
+    pointer-events: none;
+  }
+
+  .x-sh-top {
+    background:
+      radial-gradient(42% 30% at 50% 27%, rgb(0 0 0 / .72), rgb(0 0 0 / 0) 100%),
+      linear-gradient(180deg, rgb(0 0 0 / .9), rgb(0 0 0 / .55) 30%, rgb(0 0 0 / 0) 56%);
+  }
+
+  .x-sh-side {
+    background:
+      linear-gradient(270deg, rgb(0 0 0 / .8), rgb(0 0 0 / 0) 26%),
+      linear-gradient(60deg, rgb(0 0 0 / .75), rgb(0 0 0 / 0) 34%);
+  }
+
+  /* Headline sits in the stage at depth 0; the script pulls it in front of the devices */
+  .x-hl {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 220px;
+    margin: 0;
+    text-align: center;
+    font-size: 112px;
+    line-height: 140px;
+    letter-spacing: -.03em;
+    font-weight: 600;
+    text-shadow: 0 2px 30px rgb(0 0 0 / .55);
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+  }
+
+  .x-hl .x-l1 {
+    font-weight: 400;
+    color: #9c9c9a;
+  }
+
+  .x-hl .x-l2 {
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .x-hl .x-ai {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .x-hl i {
+    font-style: normal;
+    color: var(--x10-green);
+  }
+
+  .x-hl .x-mb {
+    display: none;
+  }
+
+  /* Words rise in one after another once the intro starts */
+  .x-hl .x-w {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(.32em);
+    filter: blur(8px);
+  }
+
+  .x-ready .x-hl .x-w {
+    animation: x10WordIn 1.1s var(--x10-ease) forwards;
+    animation-delay: calc(.55s + var(--i) * 70ms);
+  }
+
+  @keyframes x10WordIn {
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+
+  /* CTA centred under the headline; the script follows the headline as it lifts and fades */
+  .x-dep {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    padding: 0 26px;
+    border-radius: 26px;
+    background: #fff;
+    color: #000;
+    font: 600 17px/1 'HV Inter', Inter, sans-serif;
+    text-decoration: none;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 12px);
+    transition: transform .9s var(--x10-ease), box-shadow .2s;
+  }
+
+  .x-ready .x-dep {
+    transform: translate(-50%, 0);
+  }
+
+  .x-dep svg {
+    width: 18px;
+    height: 18px;
+    transition: transform .2s;
+  }
+
+  .x-dep:hover {
+    box-shadow: 0 0 0 6px rgb(255 255 255 / .12);
+  }
+
+  .x-dep:hover svg {
+    transform: translateX(3px);
+  }
+
+  .x-dep:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+
+  .x-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: .07;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Phones: the 16:9 frame is height-fitted on the Mac minis; the headline breaks after "in." */
+  @media (max-width: 767px) {
+    .x-hl {
+      top: 190px;
+      font-size: 56px;
+      line-height: 64px;
+      letter-spacing: -.035em;
+    }
+
+    .x-hl .x-mb {
+      display: inline;
+    }
+
+    .x-dep {
+      height: 48px;
+      padding: 0 22px;
+      font-size: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .x-ready .x-hl .x-w {
+      animation: none;
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+{% endstylesheet %}

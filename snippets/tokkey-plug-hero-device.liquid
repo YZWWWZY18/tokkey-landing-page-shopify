@@ -1,0 +1,44 @@
+{% doc %}
+  Renders one device layer of the plug hero: the device render fanned into several copies, each with
+  a dim key face and a glow key face that the script cross-fades on scroll. Copies start stacked on
+  the first pose and the script rotates each one about its own pivot (cx, cy) by phi degrees.
+
+  @param {string} key - Layer name read by the script: 'far', 'laptop' or 'front'
+  @param {number} z - Depth in px on the 1920×1080 stage (negative = further away)
+  @param {string} matrix - CSS matrix() arguments that place the render in the layer
+  @param {number} [dy] - Extra vertical offset in px applied before the fan rotation
+  @param {string} copies - Copies as 'phi:cx:cy' joined by '|'; the first one carries the alt text
+  @param {number} width - Rendered device width in px
+  @param {number} height - Rendered device height in px
+  @param {string} key_rect - Key face position and size as 'left,top,width,height' in px
+  @param {string} [alt] - Alt text of the first copy; the other copies are decorative
+
+  @example
+  {% render 'tokkey-plug-hero-device', key: 'front', z: 420, dy: -54, matrix: '1,0,0,1,0,0', copies: '0:0:0|15:611.98:1390.18', width: 1357.6, height: 1018.2, key_rect: '350.9,492.9,170.9,231.9', alt: 'Tokkey plugged into a Mac mini' %}
+{% enddoc %}
+
+{%- liquid
+  assign rd_url = 'tk-x10-' | append: key | append: '.webp' | asset_url
+  assign dim_url = 'tk-x10-' | append: key | append: '-dim.webp' | asset_url
+  assign glow_url = 'tk-x10-' | append: key | append: '-glow.webp' | asset_url
+  assign kr = key_rect | split: ','
+  assign key_style = 'left:' | append: kr[0] | append: 'px;top:' | append: kr[1] | append: 'px;width:' | append: kr[2] | append: 'px;height:' | append: kr[3] | append: 'px'
+  assign key_w = kr[2] | round
+  assign key_h = kr[3] | round
+  assign rd_w = width | round
+  assign rd_h = height | round
+  assign copy_list = copies | split: '|'
+-%}
+
+<div class="x-ly" data-z="{{ z }}" data-k="{{ key }}"{% if dy %} data-dy="{{ dy }}"{% endif %} data-ml="{{ matrix }}">
+  {%- for copy in copy_list -%}
+    {%- assign c = copy | split: ':' -%}
+    {%- assign described = false -%}
+    {%- if forloop.first and alt != blank -%}{%- assign described = true -%}{%- endif -%}
+    <div class="x-cp" data-phi="{{ c[0] }}" data-cx="{{ c[1] }}" data-cy="{{ c[2] }}"{% unless described %} aria-hidden="true"{% endunless %}>
+      <img class="x-rd" src="{{ rd_url }}" width="{{ rd_w }}" height="{{ rd_h }}" alt="{% if described %}{{ alt | escape }}{% endif %}" style="width:{{ width }}px;height:{{ height }}px">
+      <img class="x-kd" data-key="{{ key }}" src="{{ dim_url }}" width="{{ key_w }}" height="{{ key_h }}" alt="" style="{{ key_style }}">
+      <img class="x-kg" data-key="{{ key }}" src="{{ glow_url }}" width="{{ key_w }}" height="{{ key_h }}" alt="" style="{{ key_style }}">
+    </div>
+  {%- endfor -%}
+</div>
