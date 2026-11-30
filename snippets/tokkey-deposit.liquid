@@ -1,0 +1,371 @@
+{% doc %}
+  Renders the "Pay a $5 deposit. Lock the VIP price of $129." section ported from the prototype
+  homepage (.dp-sec): a key render beside the VIP and super early bird price cards and a
+  "Reserve for $5" button that links to the deposit reservation product. Cards stack below 768px.
+  Classes use a dps- prefix because tokkey.css already styles .dp-* for the deposit product page.
+
+  @example
+  {% render 'tokkey-deposit' %}
+{% enddoc %}
+
+{% render 'tokkey-mono-font' %}
+
+<section class="dps-sec" id="dpsec" aria-labelledby="dp-h">
+  <div class="dps-c">
+    <h2 class="dps-h" id="dp-h"><b>Pay a $5 deposit.</b> <span>Lock the VIP price of $129<i>.</i></span></h2>
+    <div class="dps-grid">
+      <figure class="dps-media">
+        <i class="dps-glow" aria-hidden="true"></i>
+        <img src="{{ 'tk-dp-key.webp' | asset_url }}" width="900" height="801" alt="Tokkey, front view. Concept render" loading="lazy">
+        <i class="dps-floor" aria-hidden="true"></i>
+      </figure>
+      <div class="dps-side">
+        <div class="dps-cards">
+          <article class="dps-card dps-vip">
+            <span class="dps-lbl"><i aria-hidden="true"></i>VIP only</span>
+            <p class="dps-price">$129</p>
+            <p class="dps-msrp">MSRP <s>$189</s><span class="dps-save">Save $60</span></p>
+          </article>
+          <article class="dps-card dps-eb">
+            <span class="dps-lbl">Super early bird</span>
+            <p class="dps-price">$149</p>
+            <p class="dps-msrp">MSRP <s>$189</s></p>
+          </article>
+        </div>
+        <a class="dps-cta" href="/products/tokkey-deposit-reservation">
+          Reserve for $5
+          {%- comment -%} Decorative arrow {%- endcomment -%}
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <p class="dps-note">The $5 deposit holds the VIP price and comes off your final payment. Prices are placeholders until launch.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  /* Deposit (prototype .dps-sec): key render beside two price cards and the reserve button */
+  .dps-sec {
+    position: relative;
+    padding: 48px 0 144px;
+    background: #000;
+    color: #f2f2f2;
+    font-family: 'Inter', sans-serif;
+    line-height: normal;
+  }
+
+  .dps-c {
+    width: min(81.354vw, 1562px);
+    margin: 0 auto;
+  }
+
+  .dps-h {
+    margin: 0;
+    font: 600 clamp(40px, 3.3vw, 64px)/1.15 'Inter', sans-serif;
+    letter-spacing: -.03em;
+    color: #fff;
+  }
+
+  .dps-h span {
+    font-weight: 300;
+    color: #8a8a88;
+  }
+
+  .dps-h i {
+    font-style: normal;
+    color: #4abe18;
+  }
+
+  .dps-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 24px;
+    align-items: stretch;
+    margin-top: 48px;
+  }
+
+  .dps-media {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 420px;
+    margin: 0;
+    border-radius: 24px;
+    overflow: hidden;
+    background: radial-gradient(70% 60% at 50% 42%, #1c1c1e, #0a0a0b 75%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08);
+  }
+
+  .dps-media img {
+    position: relative;
+    z-index: 2;
+    width: min(64%, 420px);
+    height: auto;
+    filter: drop-shadow(0 40px 60px rgb(0 0 0 / .7));
+  }
+
+  .dps-glow {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    top: 46%;
+    width: 60%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 255 255 / .1), transparent);
+    transform: translate(-50%, -50%);
+  }
+
+  .dps-floor {
+    position: absolute;
+    z-index: 1;
+    left: 18%;
+    right: 18%;
+    bottom: 14%;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(0 0 0 / .8), transparent);
+  }
+
+  .dps-side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .dps-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .dps-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 32px;
+    border-radius: 24px;
+  }
+
+  .dps-vip {
+    background: linear-gradient(160deg, rgb(255 255 255 / .09), rgb(255 255 255 / .02) 55%), #121213;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), 0 30px 80px rgb(0 0 0 / .45);
+  }
+
+  .dps-eb {
+    background: #0b0b0c;
+  }
+
+  /* Gradient hairline border on both cards */
+  .dps-vip::before,
+  .dps-eb::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+
+  .dps-vip::before {
+    background: linear-gradient(135deg, rgb(255 255 255 / .6), rgb(255 255 255 / .1) 30%, rgb(255 255 255 / .06) 60%, rgb(255 255 255 / .3));
+  }
+
+  .dps-eb::before {
+    background: linear-gradient(135deg, rgb(255 255 255 / .16), rgb(255 255 255 / .05));
+  }
+
+  /* Cool and warm tints in the VIP card's corners */
+  .dps-vip::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(140px 60px at 0 0, rgb(120 190 255 / .1), transparent 70%),
+      radial-gradient(200px 80px at 100% 100%, rgb(255 160 80 / .1), transparent 70%);
+  }
+
+  .dps-lbl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 500 13px/16px 'Commit Mono', 'Geist Mono', ui-monospace, monospace;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #a1a1a6;
+  }
+
+  .dps-lbl i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4abe18;
+    box-shadow: 0 0 10px rgb(74 190 24 / .7);
+  }
+
+  .dps-vip .dps-lbl {
+    color: #f2f2f2;
+  }
+
+  .dps-price {
+    margin: 16px 0 0;
+    font: 600 clamp(56px, 4.6vw, 88px)/1 'Inter', sans-serif;
+    letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dps-vip .dps-price {
+    color: #fff;
+  }
+
+  .dps-eb .dps-price {
+    color: #5c5c58;
+  }
+
+  .dps-msrp {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 14px 0 0;
+    font: 400 16px/24px 'Inter', sans-serif;
+    color: #6e6e6a;
+  }
+
+  .dps-msrp s {
+    text-decoration-thickness: 1.5px;
+  }
+
+  .dps-save {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 12px;
+    border: 1px solid rgb(74 190 24 / .55);
+    border-radius: 18px;
+    background: rgb(74 190 24 / .1);
+    color: #7fd856;
+    font: 600 14px/1 'Inter', sans-serif;
+    white-space: nowrap;
+  }
+
+  .dps-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 64px;
+    border-radius: 32px;
+    background: #fff;
+    color: #000;
+    font: 600 18px/1 'Inter', sans-serif;
+    text-decoration: none;
+    transition: transform .2s, box-shadow .2s;
+  }
+
+  .dps-cta svg {
+    width: 20px;
+    height: 20px;
+    transition: transform .2s;
+  }
+
+  .dps-cta:hover {
+    box-shadow: 0 0 0 6px rgb(255 255 255 / .1);
+  }
+
+  .dps-cta:hover svg {
+    transform: translateX(3px);
+  }
+
+  .dps-cta:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+
+  .dps-note {
+    margin: 0;
+    font: 400 13px/20px 'Inter', sans-serif;
+    color: rgb(242 242 242 / .45);
+  }
+
+  @media (max-width: 1199px) {
+    .dps-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .dps-media {
+      min-height: 360px;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .dps-c {
+      width: calc(100% - 48px);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .dps-sec {
+      padding: 24px 0 96px;
+    }
+
+    .dps-h {
+      font-size: 34px;
+      line-height: 40px;
+    }
+
+    .dps-h span {
+      display: block;
+    }
+
+    .dps-grid {
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .dps-media {
+      min-height: 0;
+      aspect-ratio: 1 / .82;
+      border-radius: 20px;
+    }
+
+    .dps-media img {
+      width: 66%;
+    }
+
+    .dps-cards {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .dps-card {
+      padding: 24px;
+      border-radius: 20px;
+    }
+
+    .dps-price {
+      font-size: 56px;
+    }
+
+    .dps-cta {
+      height: 56px;
+      font-size: 17px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dps-cta,
+    .dps-cta svg {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
