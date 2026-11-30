@@ -13,6 +13,8 @@
     "tokkey_software": "Tokkey software page",
     "tokkey_about": "Tokkey about page",
     "tokkey_faq": "Tokkey FAQ page",
+    "tokkey_docs": "Tokkey docs page",
+    "tokkey_post_moe": "Tokkey MoE article page",
     "404": "404",
     "custom_section": "Özel bölüm",
     "icon": "Simge",
@@ -175,6 +177,7 @@
     "disclosures": "Bildirimler"
   },
   "settings": {
+    "tokkey_quickstart_url": "Quickstart link",
     "autoplay": "Otomatik oynatma",
     "background": "Arka plan",
     "border_radius": "Köşe yarıçapı",
@@ -1097,6 +1100,7 @@
     "disclosures": "Bildirimler"
   },
   "info": {
+    "tokkey_quickstart_url": "Used by the quickstart buttons and the header pill. Leave blank to hide them.",
     "video_alt_text": "Yardımcı teknoloji kullanıcıları için videoyu açıklayın",
     "video_autoplay": "Videolar varsayılan olarak sessize alınır",
     "video_external": "Bir YouTube veya Vimeo URL'si kullanın",

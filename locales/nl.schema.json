@@ -13,6 +13,8 @@
     "tokkey_software": "Tokkey software page",
     "tokkey_about": "Tokkey about page",
     "tokkey_faq": "Tokkey FAQ page",
+    "tokkey_docs": "Tokkey docs page",
+    "tokkey_post_moe": "Tokkey MoE article page",
     "404": "404",
     "custom_section": "Aangepaste sectie",
     "icon": "Pictogram",
@@ -175,6 +177,7 @@
     "disclosures": "Toelichtingen"
   },
   "settings": {
+    "tokkey_quickstart_url": "Quickstart link",
     "autoplay": "Automatisch afspelen",
     "background": "Achtergrond",
     "border_radius": "Hoekradius",
@@ -1097,6 +1100,7 @@
     "disclosures": "Toelichtingen"
   },
   "info": {
+    "tokkey_quickstart_url": "Used by the quickstart buttons and the header pill. Leave blank to hide them.",
     "carousel_layout_on_mobile": "Op mobiel wordt altijd een carrousel gebruikt",
     "video_alt_text": "Beschrijf de video voor gebruikers van ondersteunende technologie",
     "video_autoplay": "Video's worden standaard gedempt",

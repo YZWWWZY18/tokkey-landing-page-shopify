@@ -13,6 +13,8 @@
     "tokkey_software": "Tokkey software page",
     "tokkey_about": "Tokkey about page",
     "tokkey_faq": "Tokkey FAQ page",
+    "tokkey_docs": "Tokkey docs page",
+    "tokkey_post_moe": "Tokkey MoE article page",
     "404": "404",
     "custom_section": "Section personnalisée",
     "icon": "Icône",
@@ -175,6 +177,7 @@
     "disclosures": "Divulgations"
   },
   "settings": {
+    "tokkey_quickstart_url": "Quickstart link",
     "autoplay": "Lecture automatique",
     "background": "Arrière-plan",
     "border_radius": "Rayon de la bordure",
@@ -1097,6 +1100,7 @@
     "disclosures": "Divulgations"
   },
   "info": {
+    "tokkey_quickstart_url": "Used by the quickstart buttons and the header pill. Leave blank to hide them.",
     "carousel_layout_on_mobile": "Le carrousel est toujours utilisé sur mobile",
     "video_alt_text": "Décrivez la vidéo pour les utilisateurs de technologies d’assistance",
     "video_autoplay": "Les vidéos seront mises en sourdine par défaut",

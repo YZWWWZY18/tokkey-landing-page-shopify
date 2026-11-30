@@ -215,6 +215,7 @@
     "work_quickly_to_ship": "<p>तुमची ऑर्डर लवकरात लवकर शिप करण्यासाठी आम्ही तत्परतेने काम करू. तुमची ऑर्डर शिप झाल्यावर, तुम्हाला पुढील माहितीसह एक ईमेल मिळेल. डिलिव्हरीची वेळ तुमच्या ठिकाणानुसार बदलू शकते.</p>"
   },
   "info": {
+    "tokkey_quickstart_url": "Used by the quickstart buttons and the header pill. Leave blank to hide them.",
     "actions_display_style": "मोबाइलवर नेहमी आयकन्स वापरले जातात",
     "applies_on_image_only": "फक्त इमेजेसना लागू होते",
     "aspect_ratio_adjusted": "काही लेआउट्समध्ये ॲडजस्ट केले आहे",
@@ -250,6 +251,8 @@
     "tokkey_software": "Tokkey software page",
     "tokkey_about": "Tokkey about page",
     "tokkey_faq": "Tokkey FAQ page",
+    "tokkey_docs": "Tokkey docs page",
+    "tokkey_post_moe": "Tokkey MoE article page",
     "column": "कॉलम",
     "product_title": "उत्पादन शीर्षक",
     "custom_liquid": "कस्टम Liquid",
@@ -694,6 +697,7 @@
     "below_media": "मीडियाच्या खाली"
   },
   "settings": {
+    "tokkey_quickstart_url": "Quickstart link",
     "accordion": "अ‍ॅकॉर्डियन",
     "account": "खाते",
     "actions_display_style": "मेनूची स्टाईल",

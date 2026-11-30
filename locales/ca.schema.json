@@ -215,6 +215,7 @@
     "work_quickly_to_ship": "<p>Treballarem ràpidament per enviar la comanda al més aviat possible. Quan s'hagi enviat la comanda, rebràs un correu electrònic amb més informació. Els terminis de lliurament varien en funció de la teva ubicació.</p>"
   },
   "info": {
+    "tokkey_quickstart_url": "Used by the quickstart buttons and the header pill. Leave blank to hide them.",
     "actions_display_style": "Les icones s'utilitzen sempre a la versió per a mòbils",
     "applies_on_image_only": "Només s'aplica a les imatges",
     "aspect_ratio_adjusted": "Ajustada en alguns dissenys",
@@ -250,6 +251,8 @@
     "tokkey_software": "Tokkey software page",
     "tokkey_about": "Tokkey about page",
     "tokkey_faq": "Tokkey FAQ page",
+    "tokkey_docs": "Tokkey docs page",
+    "tokkey_post_moe": "Tokkey MoE article page",
     "column": "Columna",
     "product_title": "Nom del producte",
     "custom_liquid": "Liquid personalitzat",
@@ -694,6 +697,7 @@
     "below_media": "Sota els elements multimèdia"
   },
   "settings": {
+    "tokkey_quickstart_url": "Quickstart link",
     "accordion": "Acordió",
     "account": "Compte",
     "actions_display_style": "Estil del menú",

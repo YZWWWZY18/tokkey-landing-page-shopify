@@ -1,0 +1,438 @@
+{% comment %}
+  Section contract.
+  Tokkey Docs page, ported from the prototype blog.html: the "What's new at Tokkey." heading, the featured
+  TokenFlow MoE article card (links to the article page) and the Docs Quickstart band. The quickstart
+  buttons and header pill link to the merchant-set Quickstart link and hide when it is blank.
+  @example
+  <!-- templates/page.docs.json renders this section with "layout": "tokkey"; assign the "docs" template
+       to the /pages/docs page in Shopify Admin -->
+{% endcomment %}
+
+{%- liquid
+  # The featured article lives on its own page (templates/page.running-large-moe-models-faster-on-mac.json)
+  assign article_url = '/pages/running-large-moe-models-faster-on-mac'
+  assign quickstart_url = section.settings.quickstart_url
+-%}
+
+{% render 'tokkey-mono-font' %}
+{% render 'tokkey-topnav', theme: 'light' %}
+
+<div class="dc-page">
+  <main class="dc-wrap">
+    <header class="dc-top">
+      <h1 class="dc-h1">What’s new at Tokkey<span class="dc-dot">.</span></h1>
+      {%- if quickstart_url != blank -%}
+        <a class="dc-pill" href="{{ quickstart_url }}"><i aria-hidden="true"></i>New to Tokkey? Start the quickstart</a>
+      {%- endif -%}
+    </header>
+
+    <a class="dc-feat" href="{{ article_url }}">
+      <div class="dc-feat__img">
+        <img src="{{ 'tk-docs-moe-cover.jpg' | asset_url }}" width="1024" height="1024" alt="Tokkey plugged into the front port of a Mac mini on a desk" fetchpriority="high">
+      </div>
+      <div class="dc-feat__txt">
+        <span class="dc-feat__pill"><i aria-hidden="true"></i>Featured · Engineering</span>
+        <h2>Running large MoE models faster on Mac</h2>
+        <p>How TokenFlow turns a fixed memory ceiling into usable capacity, so the same Mac runs bigger models at full speed.</p>
+        <div class="dc-feat__meta">Tokkey Engineering · 8 min read</div>
+        <span class="dc-feat__rd">Read the article</span>
+      </div>
+    </a>
+
+    {% comment %} <section class="dc-qs" aria-labelledby="dc-qs-h">
+      <div class="dc-qs__txt">
+        <div class="dc-qs__label"><i aria-hidden="true"></i>DOCS · QUICKSTART</div>
+        <h2 id="dc-qs-h">Get Tokkey running <br>in about 5 minutes.</h2>
+        <p>Plug in, pick a model, run it on your Mac.</p>
+        {%- if quickstart_url != blank -%}
+          <div class="dc-qs__actions">
+            <a class="dc-qs__btn" href="{{ quickstart_url }}">Start the quickstart</a>
+            <a class="dc-qs__link" href="{{ quickstart_url }}">Browse all docs</a>
+          </div>
+        {%- endif -%}
+      </div>
+      <ol class="dc-qs__steps">
+        <li><span>01</span><b>Install the app</b><small>Download for macOS</small></li>
+        <li><span>02</span><b>Plug in Tokkey</b><small>USB-C, any port</small></li>
+        <li><span>03</span><b>Pick a model</b><small>We suggest one for your Mac</small></li>
+        <li><span>04</span><b>Run it</b><small class="dc-mono">$ tokkey run qwen3:8b</small></li>
+      </ol>
+    </section> {% endcomment %}
+  </main>
+  {%- comment -%} The shared footer is white-on-transparent, so it sits on a black band below the light page {%- endcomment -%}
+  <div class="dc-footer">{% render 'tokkey-footer' %}</div>
+</div>
+
+{% stylesheet %}
+  /* Docs page (prototype blog.html): light page, 8pt spacing */
+  .dc-page {
+    --dc-bg: #f7f7f2;
+    --dc-card: #fff;
+    --dc-hair: #dadad6;
+    --dc-ink: #111110;
+    --dc-gr: #5c5c58;
+    --dc-mu: #8a8a86;
+    --dc-ac: #4abe18;
+    --dc-mono: 'Commit Mono', ui-monospace, monospace;
+    --dc-pad: clamp(16px, 8.33vw, 160px);
+    background: var(--dc-bg);
+    color: var(--dc-ink);
+    font: 400 16px/24px Inter, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* :where keeps this reset below the component rules */
+  :where(.dc-page) a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .dc-page :focus-visible {
+    outline: 2px solid var(--dc-ac);
+    outline-offset: 2px;
+  }
+
+  .dc-wrap {
+    max-width: calc(1600px + 2 * var(--dc-pad));
+    margin: 0 auto;
+    padding: 0 var(--dc-pad) 120px;
+  }
+
+  .dc-footer {
+    background: #000;
+  }
+
+  /* Heading */
+  .dc-top {
+    padding: 160px 0 48px;
+    text-align: center;
+  }
+
+  .dc-h1 {
+    max-width: 16ch;
+    margin: 0 auto;
+    font-size: clamp(40px, 4.6vw, 80px);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -.03em;
+  }
+
+  .dc-dot {
+    color: var(--dc-ac);
+  }
+
+  .dc-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    margin-top: 24px;
+    padding: 0 16px;
+    border: 1px solid var(--dc-hair);
+    border-radius: 16px;
+    background: var(--dc-card);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .dc-pill i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dc-ac);
+  }
+
+  /* Featured article card: cover band on the left, text on the right */
+  .dc-feat {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: stretch;
+    overflow: hidden;
+    border: 1px solid var(--dc-hair);
+    border-radius: 24px;
+    background: linear-gradient(160deg, #fff, #f1f1ee);
+    box-shadow: 0 12px 40px rgb(0 0 0 / .06);
+  }
+
+  .dc-feat__img {
+    position: relative;
+    aspect-ratio: 2 / 1;
+    background: linear-gradient(180deg, #272727 0%, #141414 55%, #0b0b0b 100%);
+  }
+
+  .dc-feat__img img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 58%;
+  }
+
+  .dc-feat__txt {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 28px 48px;
+  }
+
+  .dc-feat__pill {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+    padding: 0 12px;
+    border: 1px solid var(--dc-hair);
+    border-radius: 14px;
+    background: #fff;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .dc-feat__pill i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--dc-ac);
+  }
+
+  .dc-feat h2 {
+    margin: 14px 0 0;
+    font-size: clamp(26px, 2vw, 38px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -.03em;
+  }
+
+  .dc-feat p {
+    max-width: 520px;
+    margin: 12px 0 0;
+    color: var(--dc-gr);
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .dc-feat__meta {
+    margin-top: 16px;
+    color: var(--dc-mu);
+    font-size: 13px;
+  }
+
+  .dc-feat__rd {
+    align-self: flex-start;
+    margin-top: 10px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* Quickstart band: dark card with a fading grid and four step tiles */
+  .dc-qs {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: center;
+    gap: 48px;
+    margin-top: 32px;
+    padding: 40px 48px;
+    overflow: hidden;
+    border-radius: 24px;
+    background:
+      radial-gradient(60% 90% at 85% 100%, rgb(74 190 24 / .22), transparent 60%),
+      radial-gradient(80% 70% at 30% 0%, rgb(255 255 255 / .1), transparent 60%),
+      linear-gradient(160deg, #242424, #0b0b0b 70%);
+    color: #fff;
+  }
+
+  .dc-qs::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgb(255 255 255 / .05) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%);
+    mask-image: linear-gradient(90deg, transparent, #000 40%);
+  }
+
+  .dc-qs > * {
+    position: relative;
+  }
+
+  .dc-qs__label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #b0b0ac;
+    font: 400 12px/16px var(--dc-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .dc-qs__label i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--dc-ac);
+  }
+
+  .dc-qs h2 {
+    margin: 16px 0 0;
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 36px;
+    letter-spacing: -.02em;
+  }
+
+  .dc-qs p {
+    margin: 12px 0 0;
+    color: #b0b0ac;
+    font-size: 15px;
+  }
+
+  .dc-qs__actions {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: 28px;
+  }
+
+  .dc-qs__btn {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 24px;
+    border-radius: 22px;
+    background: #fff;
+    color: #000;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .dc-qs__btn:hover {
+    opacity: .88;
+  }
+
+  .dc-qs__link {
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .dc-qs__steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dc-qs__steps li {
+    display: flex;
+    flex-direction: column;
+    min-height: 220px;
+    padding: 16px;
+    border: 1px solid rgb(255 255 255 / .14);
+    border-radius: 16px;
+    background: linear-gradient(160deg, rgb(255 255 255 / .06), rgb(255 255 255 / .01));
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  .dc-qs__steps span {
+    color: var(--dc-ac);
+    font: 400 12px var(--dc-mono);
+  }
+
+  .dc-qs__steps b {
+    margin-top: auto;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .dc-qs__steps small {
+    margin-top: 12px;
+    color: #9a9a96;
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .dc-qs__steps .dc-mono {
+    font-family: var(--dc-mono);
+    font-size: 11px;
+  }
+
+  @media (max-width: 1100px) {
+    .dc-feat,
+    .dc-qs {
+      grid-template-columns: 1fr;
+    }
+
+    .dc-qs__steps li {
+      min-height: 140px;
+    }
+  }
+
+  /* Phones: smaller heading, card text becomes a button, the quickstart band is hidden as in the prototype */
+  @media (max-width: 860px) {
+    .dc-page {
+      --dc-pad: 16px;
+    }
+
+    .dc-top {
+      padding: 104px 0 32px;
+    }
+
+    .dc-h1 {
+      font-size: 40px;
+      line-height: 48px;
+    }
+
+    .dc-feat {
+      border-radius: 16px;
+    }
+
+    .dc-feat__img {
+      aspect-ratio: 16 / 9;
+    }
+
+    .dc-feat__txt {
+      padding: 16px;
+    }
+
+    .dc-feat__rd {
+      display: inline-flex;
+      align-items: center;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 16px;
+      background: var(--dc-ink);
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .dc-qs {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.tokkey_docs",
+  "tag": "section",
+  "class": "tokkey-docs-section",
+  "settings": [
+    {
+      "type": "url",
+      "id": "quickstart_url",
+      "label": "t:settings.tokkey_quickstart_url",
+      "info": "t:info.tokkey_quickstart_url"
+    }
+  ]
+}
+{% endschema %}

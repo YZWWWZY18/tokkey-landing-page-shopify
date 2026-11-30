@@ -13,6 +13,8 @@
     "tokkey_software": "Tokkey software page",
     "tokkey_about": "Tokkey about page",
     "tokkey_faq": "Tokkey FAQ page",
+    "tokkey_docs": "Tokkey docs page",
+    "tokkey_post_moe": "Tokkey MoE article page",
     "404": "404",
     "colors": "调色板",
     "custom_section": "自定义分区",
@@ -175,6 +177,7 @@
     "disclosures": "披露信息"
   },
   "settings": {
+    "tokkey_quickstart_url": "Quickstart link",
     "alignment": "对齐方式",
     "autoplay": "自动播放",
     "background": "背景",
@@ -1097,6 +1100,7 @@
     "disclosures": "披露信息"
   },
   "info": {
+    "tokkey_quickstart_url": "Used by the quickstart buttons and the header pill. Leave blank to hide them.",
     "video_alt_text": "为使用辅助技术的用户描述视频",
     "video_autoplay": "视频将默认静音",
     "video_external": "使用 YouTube 或 Vimeo URL",

@@ -1,0 +1,1055 @@
+{% comment %}
+  Section contract.
+  "Running Large MoE Models Faster on Mac" engineering article, ported from the prototype post.html. The
+  markup keeps the prototype's Tailwind utility classes; assets/tokkey-post.css is their compiled output,
+  scoped to .tk-post (regenerate it with Tailwind 3.4 when changing classes here or in tokkey-post.js).
+  Figures are driven by assets/tokkey-post.js; the benchmark charts use the vendored Chart.js 4.4.1.
+  @example
+  <!-- templates/page.running-large-moe-models-faster-on-mac.json renders this section with "layout": "tokkey"; assign the
+       "running-large-moe-models-faster-on-mac" template to the article page in Shopify Admin. /pages/docs links to it. -->
+{% endcomment %}
+
+{{ 'tokkey-post.css' | asset_url | stylesheet_tag }}
+{% render 'tokkey-topnav', theme: 'light' %}
+
+<div class="tk-post-page">
+<tokkey-post class="tk-post" data-share-url="{{ canonical_url | escape }}">
+<div class="fixed top-0 left-0 right-0 h-[2px] z-50 bg-transparent pointer-events-none">
+    <div id="reading-progress" class="h-full bg-[#3A8F12] w-0 transition-[width] duration-75"></div>
+  </div>
+
+<main id="top" class="tk-post__main max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-[112px] sm:pt-[128px] pb-28">
+
+    <!-- Quiet Breadcrumb Row -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-10 text-[13px] text-[#7E7F7A]">
+      <div class="inline-flex items-center gap-2">
+        <a href="/pages/docs" class="inline-flex items-center gap-1.5 hover:text-[#1C1D1B] transition-colors">
+          <svg class="w-3.5 h-3.5" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
+          <span>Back to Docs</span>
+        </a>
+        <span class="opacity-40">/</span>
+        <span class="text-[#4E4F4B]">Engineering</span>
+      </div>
+      <button id="copy-link-btn" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#7E7F7A] hover:text-[#1C1D1B] transition-colors">
+        <svg class="w-3.5 h-3.5" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M9 17H7A5 5 0 0 1 7 7h2" /><path d="M15 7h2a5 5 0 1 1 0 10h-2" /><line x1="8" x2="16" y1="12" y2="12" /></svg>
+        <span>Copy link</span>
+      </button>
+    </div>
+
+    <!-- Editorial Hero Header -->
+    <section class="max-w-4xl mb-10">
+      <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-semibold tracking-[-0.035em] leading-[1.1] text-[#1C1D1B] mb-5">
+        Running Large MoE Models Faster on Mac: TokenFlow’s End-to-End Inference Architecture<span class="text-[#3A8F12]">.</span>
+      </h1>
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13.5px] text-[#7E7F7A]">
+        <span class="font-medium text-[#1C1D1B]">Tokkey Engineering</span>
+        <span>·</span>
+        <span>Apple Silicon &amp; Metal</span>
+        <span>·</span>
+        <span>M5 Pro (48 GB Unified Memory)</span>
+        <span>·</span>
+        <span>8 min read</span>
+      </div>
+    </section>
+
+    <!-- Pure Unadorned Editorial Cover Photograph (No Dark Overlay Mud) -->
+    <figure class="mb-12">
+      <div class="rounded-xl overflow-hidden border border-[#E6E5E0] bg-[#EAE9E4] h-[230px] sm:h-[300px] lg:h-[340px] w-full">
+        <img
+          src="{{ 'tk-docs-moe-cover.jpg' | asset_url }}" width="1024" height="1024"
+          alt="Tokkey plugged into the front USB-C port of an Apple Mac mini"
+          class="w-full h-full object-cover object-[50%_54%]"
+        />
+      </div>
+      <figcaption class="mt-2.5 text-xs text-[#7E7F7A] flex flex-wrap justify-between gap-2">
+        <span>Tokkey connected to Mac mini. The external device delivers Apple Silicon–adapted Metal kernels; compute executes locally on host silicon.</span>
+      </figcaption>
+    </figure>
+
+    <!-- Hairline-Divided Abstract & Key Measurements Strip (Flat Editorial Grammar) -->
+    <section aria-label="Abstract and headline metrics" class="border-t border-b border-[#E6E5E0] py-8 sm:py-10 mb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div class="lg:col-span-7">
+          <div class="text-xs font-medium text-[#3A8F12] mb-2.5">Abstract</div>
+          <p class="text-[15.5px] sm:text-[16.5px] leading-[1.78] text-[#353632]">
+            Large language models are moving from the cloud to local devices, yet the vast majority of consumer hardware still cannot run them effectively. Built for Apple Silicon, <strong class="font-semibold text-[#1C1D1B]">TokenFlow</strong> unifies its kernel ecosystem, weight organization, budgeted residency, and lookahead prefetching into a single end-to-end execution pipeline—turning static memory ceilings into dynamic <strong class="font-semibold text-[#1C1D1B]">effective capacity</strong> so the same Mac can host larger models and keep its compute saturated.
+          </p>
+        </div>
+
+        <div class="lg:col-span-5 grid grid-cols-2 gap-x-8 gap-y-6 lg:border-l lg:border-[#E6E5E0] lg:pl-10">
+          <div>
+            <div class="text-xs text-[#7E7F7A]">Prefill · Full residency</div>
+            <div class="text-2xl font-semibold tracking-[-0.02em] text-[#1C1D1B] tabular mt-1">2,828.12 <span class="text-xs font-normal text-[#7E7F7A]">tok/s</span></div>
+          </div>
+          <div>
+            <div class="text-xs text-[#7E7F7A]">Decode · Full residency</div>
+            <div class="text-2xl font-semibold tracking-[-0.02em] text-[#1C1D1B] tabular mt-1">114.03 <span class="text-xs font-normal text-[#7E7F7A]">tok/s</span></div>
+          </div>
+          <div>
+            <div class="text-xs text-[#7E7F7A]">Prefill · RGE=0.5</div>
+            <div class="text-2xl font-semibold tracking-[-0.02em] text-[#3A8F12] tabular mt-1">96.1% <span class="text-xs font-normal text-[#7E7F7A]">retained</span></div>
+          </div>
+          <div>
+            <div class="text-xs text-[#7E7F7A]">Decode · RGE=0.5</div>
+            <div class="text-2xl font-semibold tracking-[-0.02em] text-[#3A8F12] tabular mt-1">72.1% <span class="text-xs font-normal text-[#7E7F7A]">retained</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-Column Editorial Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-16 items-start">
+
+      <!-- Left Sticky Table of Contents (Ultra-Quiet) -->
+      <aside class="hidden lg:block lg:col-span-3 sticky top-24">
+        <div class="text-xs font-medium text-[#7E7F7A] mb-3.5">Contents</div>
+        <nav id="toc-nav" class="space-y-1 border-l border-[#E6E5E0] text-[13px]">
+          <a href="#section-1" class="toc-link block pl-4 py-1.5 -ml-[1px] border-l-2 border-transparent text-[#7E7F7A] hover:text-[#1C1D1B]">1. Why “Downloadable” ≠ “Runnable”</a>
+          <a href="#co-design" class="toc-link block pl-4 py-1.5 -ml-[1px] border-l-2 border-transparent text-[#7E7F7A] hover:text-[#1C1D1B]">2. Co-Design for Apple Silicon</a>
+          <a href="#mechanisms" class="toc-link block pl-4 py-1.5 -ml-[1px] border-l-2 border-transparent text-[#7E7F7A] hover:text-[#1C1D1B]">3. Three Interlocking Mechanisms</a>
+          <a href="#mech-kernels" class="toc-link block pl-7 py-1 -ml-[1px] border-l-2 border-transparent text-xs text-[#8D8E88] hover:text-[#1C1D1B]">3.1 Phase-Aware Kernels</a>
+          <a href="#mech-prefetch" class="toc-link block pl-7 py-1 -ml-[1px] border-l-2 border-transparent text-xs text-[#8D8E88] hover:text-[#1C1D1B]">3.2 Lookahead Prefetching</a>
+          <a href="#mech-residency" class="toc-link block pl-7 py-1 -ml-[1px] border-l-2 border-transparent text-xs text-[#8D8E88] hover:text-[#1C1D1B]">3.3 Budgeted Residency</a>
+          <a href="#benchmarks" class="toc-link block pl-4 py-1.5 -ml-[1px] border-l-2 border-transparent text-[#7E7F7A] hover:text-[#1C1D1B]">4. Benchmarks on Apple Silicon</a>
+          <a href="#landscape" class="toc-link block pl-4 py-1.5 -ml-[1px] border-l-2 border-transparent text-[#7E7F7A] hover:text-[#1C1D1B]">5. Industry Landscape</a>
+          <a href="#conclusion" class="toc-link block pl-4 py-1.5 -ml-[1px] border-l-2 border-transparent text-[#7E7F7A] hover:text-[#1C1D1B]">6. Conclusion: Feeling Native</a>
+        </nav>
+
+        <div class="mt-8 pt-6 border-t border-[#E6E5E0] text-xs space-y-1">
+          <div class="text-[#7E7F7A]">Evaluation testbed</div>
+          <div class="font-medium text-[#1C1D1B]">Apple M5 Pro · 48 GB</div>
+          <div class="text-[#7E7F7A]">Unified Memory · Metal</div>
+        </div>
+      </aside>
+
+      <!-- Right Main Article Body -->
+      <article class="lg:col-span-9 prose-body space-y-24 min-w-0">
+
+        <!-- SECTION 1 -->
+        <section id="section-1" class="scroll-mt-24 space-y-6">
+          <h2 class="text-2xl sm:text-[1.85rem] font-semibold tracking-[-0.025em] text-[#1C1D1B]">
+            <span class="text-[#9A9B95] font-normal mr-2.5">1</span>Why “Downloadable” Still Doesn’t Mean “Runnable”
+          </h2>
+
+          <p class="text-[#4E4F4B]">
+            The open-weight ecosystem has matured rapidly: weight formats are converging, low-bit quantization is widely available, and runtime interfaces are standardizing. Downloading a frontier model takes minutes. Yet an uncomfortable reality remains: <strong class="text-[#1C1D1B] font-semibold">on the vast majority of existing consumer laptops and desktops, large models still fail to run.</strong>
+          </p>
+
+          <p class="text-[#1C1D1B] font-medium text-[1.08rem] border-l-2 border-[#3A8F12] pl-4 py-0.5">
+            The bottleneck is rarely raw compute—it is effective memory capacity and data movement latency.
+          </p>
+
+          <p class="text-[#4E4F4B]">
+            A single inference pass must simultaneously fit four competing allocations in memory: the full set of expert weights (governed by total parameter count, regardless of how many experts are active per token), a KV cache that grows linearly with context length, intermediate scratchpads for kernel execution, and everything already claimed by the OS and background apps. Subtract all of that from nominal RAM, and what remains is your true memory budget.
+          </p>
+
+          <!-- FIGURE 1: Flat Paper-and-Ink Conceptual Memory Model -->
+          <figure class="rounded-xl bg-white border border-[#E6E5E0] p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <div class="text-xs text-[#7E7F7A] mb-0.5">Figure 1 · Conceptual memory model</div>
+                <h3 class="text-[15px] font-semibold text-[#1C1D1B]">Four competing allocations inside nominal RAM</h3>
+              </div>
+              <div class="flex items-center gap-3 bg-[#F4F3EF] border border-[#E6E5E0] rounded-full px-3.5 py-1.5">
+                <label for="context-slider" class="text-xs text-[#7E7F7A] whitespace-nowrap">Context scale</label>
+                <input id="context-slider" type="range" aria-label="Context length" min="1" max="4" step="1" value="2" class="w-24 cursor-pointer">
+                <span id="context-label" class="text-xs font-semibold text-[#3A8F12] w-6 text-right tabular">2×</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-[#7E7F7A] px-0.5 mb-2">
+              <span>Nominal unified memory ceiling</span>
+              <span id="overflow-tag" class="text-[#7E7F7A]">Fits in RAM</span>
+            </div>
+
+            <div class="w-full h-11 rounded-lg bg-[#F1F0EC] border border-[#E6E5E0] overflow-hidden flex p-1 gap-1" role="img" aria-label="Unified memory allocation bar">
+              <div id="bar-weights" class="h-full rounded-[5px] bg-[#2D2E2B] text-[#F8F8F6] flex items-center justify-center text-xs font-medium transition-all duration-300 overflow-hidden whitespace-nowrap px-2" style="width: 50%">Expert weights</div>
+              <div id="bar-kv" class="h-full rounded-[5px] bg-[#3A8F12] text-white flex items-center justify-center text-xs font-medium transition-all duration-300 overflow-hidden whitespace-nowrap px-2" style="width: 14%">KV cache</div>
+              <div id="bar-scratch" class="h-full rounded-[5px] bg-[#9A9B95] text-white flex items-center justify-center text-[11px] font-medium transition-all duration-300 overflow-hidden whitespace-nowrap px-1.5" style="width: 10%">Scratchpads</div>
+              <div id="bar-os" class="h-full rounded-[5px] bg-[#D9D8D2] text-[#4E4F4B] flex items-center justify-center text-[11px] font-medium transition-all duration-300 overflow-hidden whitespace-nowrap px-1.5" style="width: 14%">OS &amp; apps</div>
+              <div id="bar-headroom" class="h-full rounded-[5px] bg-[#EEF7E8] border border-dashed border-[#3A8F12]/40 flex items-center justify-center text-[11px] text-[#3A8F12] font-medium transition-all duration-300 overflow-hidden whitespace-nowrap px-1.5" style="width: 12%">Headroom</div>
+            </div>
+
+            <div id="bar-overflow-row" class="hidden mt-3 flex items-center gap-3 text-xs">
+              <span class="text-[#B91C1C] font-medium shrink-0">Offloaded beyond RAM</span>
+              <div class="flex-1 h-4 rounded bg-[#FEF2F2] border border-[#FECACA] overflow-hidden p-0.5">
+                <div id="bar-overflow-fill" class="h-full rounded-[3px] hatched-overflow border border-[#FCA5A5] transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <figcaption id="memory-pressure-note" class="mt-4 text-xs text-[#7E7F7A] leading-relaxed">
+              <span>KV cache scales strictly linearly with context length (1× → 2× → 4× → 6×). Beyond RAM capacity, naive mmap collapses into disk paging while TokenFlow dynamically budgets expert residency.</span>
+            </figcaption>
+          </figure>
+
+          <p class="text-[#4E4F4B]">
+            While Mixture-of-Experts (MoE) architectures reduce per-token FLOPs through sparse activation, they do not proportionally reduce memory residency requirements. Beyond capacity lies bandwidth and latency: whenever data must shuttle between unified memory and external storage, actual throughput depends entirely on <strong class="text-[#1C1D1B] font-semibold">whether that transfer can be hidden behind active computation.</strong>
+          </p>
+
+          <p class="text-[#4E4F4B]">
+            Existing open-source approaches generally rely on three strategies, each with a hard ceiling:
+          </p>
+
+          <!-- Flat Hairline 3-Column Editorial Grid (Zero Card Bloat) -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-5 border-t border-[#E6E5E0]">
+            <div>
+              <h3 class="font-semibold text-sm text-[#1C1D1B] mb-1.5">Aggressive low-bit quantization</h3>
+              <p class="text-sm text-[#5E5F5A] leading-relaxed">
+                Shrinks model size by a constant factor, which cannot bridge order-of-magnitude parameter gaps and introduces dequantization overhead.
+              </p>
+            </div>
+            <div>
+              <h3 class="font-semibold text-sm text-[#1C1D1B] mb-1.5">Memory-mapped (<span class="inline-token">mmap</span>) lazy loading</h3>
+              <p class="text-sm text-[#5E5F5A] leading-relaxed">
+                Collapses into page-by-page disk reads the moment the working set exceeds available RAM, exposing storage latency and causing a cliff-edge drop in speed.
+              </p>
+            </div>
+            <div>
+              <h3 class="font-semibold text-sm text-[#1C1D1B] mb-1.5">Full-residency loading</h3>
+              <p class="text-sm text-[#5E5F5A] leading-relaxed">
+                Locks usability behind top-tier hardware specs, pricing out most existing machines.
+              </p>
+            </div>
+          </div>
+
+          <p class="text-[#4E4F4B]">
+            As a result, <em>“can load”</em> and <em>“can run smoothly”</em> remain two completely different things.
+          </p>
+
+          <!-- Clean Editorial Thesis Block (Hairline top/bottom, no boxed card) -->
+          <div class="py-6 border-t border-b border-[#E6E5E0]">
+            <div class="text-xs font-medium text-[#3A8F12] mb-2">TokenFlow’s thesis</div>
+            <p class="text-[#1C1D1B]">
+              To make large MoE models genuinely runnable on existing hardware, we must expand <em>effective capacity</em> itself rather than chasing marginal gains in compression ratios. When weights are organized at schedulable granularity, residency scales dynamically with the available budget, data is prefetched ahead of compute, and kernels have native implementations across bit-widths and inference phases, <strong class="font-semibold">memory capacity stops being a hardware procurement problem and becomes a systems scheduling problem.</strong>
+            </p>
+          </div>
+
+          <p class="text-[#4E4F4B]">
+            The headline numbers from an <strong class="text-[#1C1D1B] font-semibold">M5 Pro (48 GB unified memory)</strong>: under full residency, TokenFlow achieves <span class="inline-token tabular">2,828.12 tok/s</span> in Prefill and <span class="inline-token tabular">114.03 tok/s</span> in Decode. Even when the memory budget is cut in half (<span class="inline-token">RGE=0.5</span>), Prefill retains <strong class="text-[#1C1D1B] font-semibold">96.1%</strong> of its throughput and Decode retains <strong class="text-[#1C1D1B] font-semibold">72.1%</strong>—with no cliff-edge degradation.
+          </p>
+
+          <p class="text-[#4E4F4B]">
+            These results are not driven by an isolated trick, but by three interlocking mechanisms inside TokenFlow’s execution engine: <strong class="text-[#1C1D1B] font-semibold">Phase-Aware Kernels</strong>, <strong class="text-[#1C1D1B] font-semibold">Lookahead Prefetching</strong>, and <strong class="text-[#1C1D1B] font-semibold">Budgeted Residency</strong>—answering <em>how to compute</em>, <em>when to move data</em>, and <em>what to keep in memory</em>.
+          </p>
+        </section>
+
+        <!-- SECTION 2 -->
+        <section id="co-design" class="scroll-mt-24 space-y-6">
+          <h2 class="text-2xl sm:text-[1.85rem] font-semibold tracking-[-0.025em] text-[#1C1D1B]">
+            <span class="text-[#9A9B95] font-normal mr-2.5">2</span>Co-Design: An Execution System Built for Apple Silicon
+          </h2>
+
+          <p class="text-[#4E4F4B]">
+            TokenFlow is not a thin wrapper bolted onto a general-purpose framework. It is a co-designed execution stack built around Apple Silicon’s unified memory architecture, GPU parallelism, and Metal execution paths—aligning <strong class="text-[#1C1D1B] font-semibold">model loading, weight layout, task scheduling, and low-level kernels.</strong>
+          </p>
+
+          <p class="text-[#4E4F4B]">
+            Within this architecture, every layer shares execution state rather than operating in isolation:
+          </p>
+
+          <!-- FIGURE 2: Flat Architectural 4-Layer Stack -->
+          <figure class="rounded-xl bg-white border border-[#E6E5E0] p-6 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <div>
+                <div class="text-xs text-[#7E7F7A] mb-0.5">Figure 2 · Co-designed execution stack</div>
+                <h3 class="text-[15px] font-semibold text-[#1C1D1B]">Four coupled layers sharing execution state</h3>
+              </div>
+              <span class="text-xs text-[#7E7F7A]">Select a layer</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+              <div class="md:col-span-6 space-y-1.5" id="stack-layers">
+                <button type="button" data-layer="weight" class="layer-row active w-full text-left px-4 py-3 rounded-lg border border-transparent hover:bg-[#F4F3EF] flex items-center justify-between gap-3 text-[#4E4F4B]">
+                  <div class="flex items-center gap-3">
+                    <span class="layer-num text-xs font-semibold text-[#9A9B95] tabular">01</span>
+                    <span class="text-sm font-medium">Weight Layer</span>
+                  </div>
+                  <svg class="w-4 h-4 opacity-40" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m9 18 6-6-6-6" /></svg>
+                </button>
+
+                <button type="button" data-layer="runtime" class="layer-row w-full text-left px-4 py-3 rounded-lg border border-transparent hover:bg-[#F4F3EF] flex items-center justify-between gap-3 text-[#4E4F4B]">
+                  <div class="flex items-center gap-3">
+                    <span class="layer-num text-xs font-semibold text-[#9A9B95] tabular">02</span>
+                    <span class="text-sm font-medium">Runtime</span>
+                  </div>
+                  <svg class="w-4 h-4 opacity-40" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m9 18 6-6-6-6" /></svg>
+                </button>
+
+                <button type="button" data-layer="kernel" class="layer-row w-full text-left px-4 py-3 rounded-lg border border-transparent hover:bg-[#F4F3EF] flex items-center justify-between gap-3 text-[#4E4F4B]">
+                  <div class="flex items-center gap-3">
+                    <span class="layer-num text-xs font-semibold text-[#9A9B95] tabular">03</span>
+                    <span class="text-sm font-medium">Kernel Ecosystem</span>
+                  </div>
+                  <svg class="w-4 h-4 opacity-40" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m9 18 6-6-6-6" /></svg>
+                </button>
+
+                <button type="button" data-layer="hardware" class="layer-row w-full text-left px-4 py-3 rounded-lg border border-transparent hover:bg-[#F4F3EF] flex items-center justify-between gap-3 text-[#4E4F4B]">
+                  <div class="flex items-center gap-3">
+                    <span class="layer-num text-xs font-semibold text-[#9A9B95] tabular">04</span>
+                    <span class="text-sm font-medium">Hardware Foundation (Apple Silicon)</span>
+                  </div>
+                  <svg class="w-4 h-4 opacity-40" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m9 18 6-6-6-6" /></svg>
+                </button>
+              </div>
+
+              <div class="md:col-span-6 p-5 sm:p-6 rounded-lg bg-[#F8F8F6] border border-[#E6E5E0] flex flex-col justify-between gap-5">
+                <div>
+                  <h4 id="inspector-title" class="text-[15px] font-semibold text-[#1C1D1B] mb-2">Weight Layer</h4>
+                  <p id="inspector-desc" class="text-sm text-[#4E4F4B] leading-relaxed">
+                    Organized at expert granularity into addressable, independently swappable units.
+                  </p>
+                </div>
+                <div class="pt-4 border-t border-[#E6E5E0] text-xs font-medium text-[#3A8F12] leading-relaxed" id="inspector-signal">
+                  → Shares expert addresses, bit-width, and exact working-set footprint with the Runtime.
+                </div>
+              </div>
+            </div>
+          </figure>
+
+          <p class="text-[#4E4F4B]">
+            Point optimizations yield only local gains. Sustained end-to-end throughput requires aligning data layout, scheduling, prefetching, and kernels so the GPU spends its time computing rather than waiting.
+          </p>
+        </section>
+
+        <!-- SECTION 3 -->
+        <section id="mechanisms" class="scroll-mt-24 space-y-16">
+          <h2 class="text-2xl sm:text-[1.85rem] font-semibold tracking-[-0.025em] text-[#1C1D1B]">
+            <span class="text-[#9A9B95] font-normal mr-2.5">3</span>Three Interlocking Mechanisms
+          </h2>
+
+          <!-- 3.1 Phase-Aware Kernels -->
+          <div id="mech-kernels" class="scroll-mt-24 space-y-6">
+            <h3 class="text-xl sm:text-[1.35rem] font-semibold tracking-tight text-[#1C1D1B]">
+              <span class="text-[#9A9B95] font-normal mr-2">3.1</span>Phase-Aware Kernels: Solving How to Compute
+            </h3>
+
+            <p class="text-[#4E4F4B]">
+              LLM inference consists of two fundamentally different workloads:
+            </p>
+
+            <!-- FIGURE 3: Unified Paper-and-Ink Phase-Aware Routing -->
+            <figure class="rounded-xl bg-white border border-[#E6E5E0] p-6 sm:p-7">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                  <div class="text-xs text-[#7E7F7A] mb-0.5">Figure 3 · Phase-aware routing</div>
+                  <div class="text-[15px] font-semibold text-[#1C1D1B]">Same math operation, distinct Metal execution paths</div>
+                </div>
+                <div class="inline-flex rounded-full p-1 bg-[#F1F0EC] border border-[#E6E5E0] text-xs font-medium">
+                  <button type="button" aria-pressed="true" id="phase-btn-prefill" class="px-3.5 py-1 rounded-full bg-white text-[#1C1D1B] shadow-sm transition-colors">Prefill Regime</button>
+                  <button type="button" aria-pressed="false" id="phase-btn-decode" class="px-3.5 py-1 rounded-full text-[#7E7F7A] hover:text-[#1C1D1B] transition-colors">Decode Regime</button>
+                </div>
+              </div>
+
+              <div class="w-full overflow-x-auto rounded-lg bg-[#F8F8F6] border border-[#E6E5E0] p-4 mb-5">
+                <svg viewBox="0 0 700 172" class="w-full min-w-[520px] h-auto" role="img" aria-label="Phase-Aware Kernel dispatch schematic">
+                  <rect x="16" y="48" width="154" height="76" rx="8" fill="#FFFFFF" stroke="#E0DFDA" stroke-width="1.2" class=""/>
+                  <text x="93" y="79" text-anchor="middle" fill="#1C1D1B" class="" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">Shared Op</text>
+                  <text x="93" y="99" text-anchor="middle" fill="#7E7F7A" font-family="Inter, sans-serif" font-size="11">MatMul · MoE · Dequant</text>
+
+                  <line x1="170" y1="86" x2="224" y2="86" stroke="#B5B6B0" stroke-width="1.4"/>
+                  <polygon points="224,82 232,86 224,90" fill="#B5B6B0"/>
+
+                  <rect x="234" y="42" width="142" height="88" rx="10" fill="#2D2E2B" class=""/>
+                  <text x="305" y="78" text-anchor="middle" fill="#F8F8F6" class="" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">Phase Router</text>
+                  <text x="305" y="98" text-anchor="middle" fill="#B5B6B0" class="" font-family="Inter, sans-serif" font-size="10.5">Phase · Bit-width · State</text>
+
+                  <path id="svg-path-prefill" d="M 376 72 C 414 72, 414 42, 452 42" fill="none" stroke="#3A8F12" stroke-width="2"/>
+                  <polygon id="svg-arrow-prefill" points="450,38 458,42 450,46" fill="#3A8F12"/>
+
+                  <path id="svg-path-decode" d="M 376 100 C 414 100, 414 130, 452 130" fill="none" stroke="#D5D4CE" stroke-width="1.4" stroke-dasharray="4 3"/>
+                  <polygon id="svg-arrow-decode" points="450,126 458,130 450,134" fill="#D5D4CE"/>
+
+                  <g id="svg-node-prefill">
+                    <rect x="460" y="12" width="224" height="60" rx="8" fill="#EEF7E8" stroke="#3A8F12" stroke-width="1.3" class=""/>
+                    <text x="478" y="37" fill="#1C1D1B" class="" font-family="Inter, sans-serif" font-size="12" font-weight="600">Prefill Metal kernel</text>
+                    <text x="478" y="55" fill="#3A8F12" class="" font-family="Inter, sans-serif" font-size="11">Massively parallel · 2,828.12 tok/s</text>
+                  </g>
+
+                  <g id="svg-node-decode" opacity="0.48">
+                    <rect x="460" y="100" width="224" height="60" rx="8" fill="#FFFFFF" stroke="#E0DFDA" stroke-width="1.2" class=""/>
+                    <text x="478" y="125" fill="#4E4F4B" class="" font-family="Inter, sans-serif" font-size="12" font-weight="600">Decode Metal kernel</text>
+                    <text x="478" y="143" fill="#7E7F7A" font-family="Inter, sans-serif" font-size="11">Streaming latency · 114.03 tok/s</text>
+                  </g>
+                </svg>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div id="card-prefill" class="p-4 rounded-lg border border-[#3A8F12]/45 bg-[#EEF7E8]/50 transition-all">
+                  <div class="font-semibold text-sm text-[#1C1D1B] mb-1">Prefill · Compute-bound</div>
+                  <p class="text-sm text-[#4E4F4B] leading-relaxed">
+                    Processes the input prompt in parallel, governing time-to-first-token (TTFT) on long prompts and complex documents—a compute-bound, massively parallel workload.
+                  </p>
+                </div>
+
+                <div id="card-decode" class="p-4 rounded-lg border border-[#E6E5E0] bg-[#F8F8F6] opacity-75 transition-all">
+                  <div class="font-semibold text-sm text-[#1C1D1B] mb-1">Decode · Latency-sensitive</div>
+                  <p class="text-sm text-[#4E4F4B] leading-relaxed">
+                    Generates output tokens autoregressively one step at a time, governing interactive fluency—a latency-sensitive, fine-grained streaming workload.
+                  </p>
+                </div>
+              </div>
+            </figure>
+
+            <p class="text-[#4E4F4B]">
+              Rather than forcing one static strategy across both regimes, TokenFlow implements <strong class="text-[#1C1D1B] font-semibold">Phase-Aware Kernels</strong>: the same mathematical operation is routed to distinct, phase-optimal Metal implementations depending on whether the engine is in Prefill or Decode, as well as the current bit-width and residency state.
+            </p>
+
+            <p class="text-[#4E4F4B]">
+              Peak hardware FLOPS do not automatically translate into token throughput. Matrix multiplications, low-bit dequantization, expert routing, state updates, and attention all require hardware-faithful kernel translation. TokenFlow treats its Apple Silicon kernel ecosystem as core infrastructure across three dimensions:
+            </p>
+
+            <!-- Flat Hairline 3-Column Dimensions -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-5 border-t border-[#E6E5E0]">
+              <div>
+                <h4 class="font-semibold text-sm text-[#1C1D1B] mb-1.5">Model-structure adaptation</h4>
+                <p class="text-sm text-[#5E5F5A] leading-relaxed">
+                  MoE workloads are inherently uneven—each token activates only a subset of experts, and batch sizes per expert shift dynamically. Custom kernels eliminate the redundant intermediate steps required by general-purpose operators.
+                </p>
+              </div>
+              <div>
+                <h4 class="font-semibold text-sm text-[#1C1D1B] mb-1.5">Hardware-native execution</h4>
+                <p class="text-sm text-[#5E5F5A] leading-relaxed">
+                  Tuned for Apple Silicon’s unified memory and GPU threadgroup model to balance compute, memory access, and scratchpad reuse across low-bit weights and expert routing.
+                </p>
+              </div>
+              <div>
+                <h4 class="font-semibold text-sm text-[#1C1D1B] mb-1.5">Runtime coordination</h4>
+                <p class="text-sm text-[#5E5F5A] leading-relaxed">
+                  Kernels are aware of data arrival, inference phase, and downstream dependencies, enabling continuous pipelined execution rather than isolated kernel launches.
+                </p>
+              </div>
+            </div>
+
+            <!-- Flat Deployment Architecture Note -->
+            <div class="rounded-xl bg-white border border-[#E6E5E0] p-5 sm:p-6 space-y-4">
+              <div class="w-full overflow-x-auto">
+                <svg viewBox="0 0 680 80" class="w-full min-w-[460px] h-auto" role="img" aria-label="Deployment architecture: Tokkey delivers kernel library to host Mac GPU">
+                  <rect x="6" y="10" width="214" height="60" rx="8" fill="#F8F8F6" stroke="#E0DFDA" stroke-width="1.2" class=""/>
+                  <text x="24" y="35" fill="#1C1D1B" class="" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">Tokkey (External device)</text>
+                  <text x="24" y="53" fill="#7E7F7A" font-family="Inter, sans-serif" font-size="11">Hosts Apple Silicon kernel library</text>
+
+                  <line x1="220" y1="40" x2="288" y2="40" stroke="#3A8F12" stroke-width="1.5" stroke-dasharray="4 3"/>
+                  <polygon points="286,36 294,40 286,44" fill="#3A8F12"/>
+
+                  <rect x="296" y="10" width="378" height="60" rx="8" fill="#EEF7E8" stroke="#3A8F12" stroke-opacity="0.4" stroke-width="1.2" class=""/>
+                  <text x="314" y="35" fill="#1C1D1B" class="" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">Host Mac · GPU &amp; Unified Memory</text>
+                  <text x="314" y="53" fill="#3A8F12" class="" font-family="Inter, sans-serif" font-size="11">Dispatches Metal kernels and executes 100% of compute locally</text>
+                </svg>
+              </div>
+              <p class="text-sm text-[#5E5F5A] leading-relaxed">
+                <strong class="text-[#1C1D1B] font-semibold">Note on Deployment Architecture:</strong> The external device hosts the Apple Silicon–targeted kernel library. Once connected to a Mac, the runtime dispatches to the adapted Metal kernels, while all actual computation executes on the host Mac’s GPU and unified memory. The device serves purely as a delivery vehicle for software and kernel capabilities—it does not add external physical GPU compute.
+              </p>
+            </div>
+          </div>
+
+          <!-- 3.2 Lookahead Prefetching -->
+          <div id="mech-prefetch" class="scroll-mt-24 space-y-6 pt-6 border-t border-[#E6E5E0]">
+            <h3 class="text-xl sm:text-[1.35rem] font-semibold tracking-tight text-[#1C1D1B]">
+              <span class="text-[#9A9B95] font-normal mr-2">3.2</span>Lookahead Prefetching: Solving When to Move Data
+            </h3>
+
+            <p class="text-[#4E4F4B]">
+              In local inference, compute units are often idle not because math is slow, but because <strong class="text-[#1C1D1B] font-semibold">data hasn’t arrived yet</strong>—an activated expert isn’t resident, or the next buffer isn’t ready, stalling the GPU pipeline.
+            </p>
+
+            <!-- FIGURE 4: Unified Paper-and-Ink Pipeline Execution Timeline (No Harsh Dark Brick!) -->
+            <figure class="rounded-xl bg-white border border-[#E6E5E0] p-6 sm:p-7">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div>
+                  <div class="text-xs text-[#7E7F7A] mb-0.5">Figure 4 · Pipeline execution</div>
+                  <h3 class="text-[15px] font-semibold text-[#1C1D1B]">Hiding data transfer behind active compute</h3>
+                </div>
+                <div class="inline-flex rounded-full p-1 bg-[#F1F0EC] border border-[#E6E5E0] text-xs font-medium">
+                  <button type="button" aria-pressed="false" id="pipe-btn-naive" class="px-3.5 py-1 rounded-full text-[#7E7F7A] hover:text-[#1C1D1B] transition-colors">Naive On-Demand</button>
+                  <button type="button" aria-pressed="true" id="pipe-btn-tokenflow" class="px-3.5 py-1 rounded-full bg-white text-[#1C1D1B] shadow-sm transition-colors">TokenFlow Lookahead</button>
+                </div>
+              </div>
+
+              <div class="w-full overflow-x-auto rounded-lg bg-[#F8F8F6] border border-[#E6E5E0] p-4">
+                <svg id="pipeline-svg" viewBox="0 0 720 202" class="w-full min-w-[520px] h-auto" role="img" aria-label="Three-track GPU compute, routing signal, and async data staging timeline">
+                  <defs>
+                    <marker id="emerald-arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+                      <path d="M 0 1 L 7 4 L 0 7 z" fill="#3A8F12"/>
+                    </marker>
+                  </defs>
+                  <line x1="120" y1="16" x2="120" y2="178" stroke="#E0DFDA" stroke-width="1"/>
+                  <line x1="260" y1="16" x2="260" y2="178" stroke="#E6E5E0" stroke-dasharray="4 4" stroke-width="1"/>
+                  <line x1="400" y1="16" x2="400" y2="178" stroke="#E6E5E0" stroke-dasharray="4 4" stroke-width="1"/>
+                  <line x1="540" y1="16" x2="540" y2="178" stroke="#E6E5E0" stroke-dasharray="4 4" stroke-width="1"/>
+
+                  <text x="12" y="45" fill="#7E7F7A" font-family="Inter, sans-serif" font-size="11.5" font-weight="500">Router</text>
+                  <text x="12" y="102" fill="#7E7F7A" font-family="Inter, sans-serif" font-size="11.5" font-weight="500">Prefetch</text>
+                  <text x="12" y="159" fill="#7E7F7A" font-family="Inter, sans-serif" font-size="11.5" font-weight="500">Metal GPU</text>
+                  <text x="665" y="195" fill="#9A9B95" font-family="Inter, sans-serif" font-size="10.5">Time →</text>
+
+                  <g id="svg-group-tokenflow">
+                    <rect x="132" y="26" width="64" height="26" rx="5" fill="#FFFFFF" stroke="#D7D6D0" stroke-width="1" class=""/>
+                    <text x="164" y="43" text-anchor="middle" fill="#4E4F4B" class="" font-family="Inter, sans-serif" font-size="10">Route N+1</text>
+
+                    <rect x="268" y="26" width="64" height="26" rx="5" fill="#FFFFFF" stroke="#D7D6D0" stroke-width="1" class=""/>
+                    <text x="300" y="43" text-anchor="middle" fill="#4E4F4B" class="" font-family="Inter, sans-serif" font-size="10">Route N+2</text>
+
+                    <rect x="404" y="26" width="64" height="26" rx="5" fill="#FFFFFF" stroke="#D7D6D0" stroke-width="1" class=""/>
+                    <text x="436" y="43" text-anchor="middle" fill="#4E4F4B" class="" font-family="Inter, sans-serif" font-size="10">Route N+3</text>
+
+                    <path d="M 196 52 L 200 77" stroke="#3A8F12" stroke-width="1.2" marker-end="url(#emerald-arrow)"/>
+                    <path d="M 332 52 L 336 77" stroke="#3A8F12" stroke-width="1.2" marker-end="url(#emerald-arrow)"/>
+                    <path d="M 468 52 L 472 77" stroke="#3A8F12" stroke-width="1.2" marker-end="url(#emerald-arrow)"/>
+
+                    <rect x="196" y="81" width="68" height="32" rx="6" fill="#EEF7E8" stroke="#3A8F12" stroke-width="1.2" class=""/>
+                    <text x="230" y="101" text-anchor="middle" fill="#3A8F12" class="" font-family="Inter, sans-serif" font-size="10" font-weight="500">Stage N+1</text>
+
+                    <rect x="332" y="81" width="68" height="32" rx="6" fill="#EEF7E8" stroke="#3A8F12" stroke-width="1.2" class=""/>
+                    <text x="366" y="101" text-anchor="middle" fill="#3A8F12" class="" font-family="Inter, sans-serif" font-size="10" font-weight="500">Stage N+2</text>
+
+                    <rect x="468" y="81" width="68" height="32" rx="6" fill="#EEF7E8" stroke="#3A8F12" stroke-width="1.2" class=""/>
+                    <text x="502" y="101" text-anchor="middle" fill="#3A8F12" class="" font-family="Inter, sans-serif" font-size="10" font-weight="500">Stage N+3</text>
+
+                    <path d="M 262 113 L 268 135" stroke="#3A8F12" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#emerald-arrow)"/>
+                    <path d="M 398 113 L 404 135" stroke="#3A8F12" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#emerald-arrow)"/>
+                    <path d="M 534 113 L 540 135" stroke="#3A8F12" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#emerald-arrow)"/>
+
+                    <rect x="132" y="138" width="130" height="36" rx="6" fill="#2D2E2B" class=""/>
+                    <text x="197" y="160" text-anchor="middle" fill="#F8F8F6" class="" font-family="Inter, sans-serif" font-size="11.5" font-weight="500">Layer N</text>
+
+                    <rect x="268" y="138" width="130" height="36" rx="6" fill="#2D2E2B" class=""/>
+                    <text x="333" y="160" text-anchor="middle" fill="#F8F8F6" class="" font-family="Inter, sans-serif" font-size="11.5" font-weight="500">Layer N+1</text>
+
+                    <rect x="404" y="138" width="130" height="36" rx="6" fill="#2D2E2B" class=""/>
+                    <text x="469" y="160" text-anchor="middle" fill="#F8F8F6" class="" font-family="Inter, sans-serif" font-size="11.5" font-weight="500">Layer N+2</text>
+
+                    <rect x="540" y="138" width="130" height="36" rx="6" fill="#2D2E2B" class=""/>
+                    <text x="605" y="160" text-anchor="middle" fill="#F8F8F6" class="" font-family="Inter, sans-serif" font-size="11.5" font-weight="500">Layer N+3</text>
+                  </g>
+
+                  <g id="svg-group-naive" class="hidden">
+                    <text x="400" y="44" text-anchor="middle" fill="#7E7F7A" font-family="Inter, sans-serif" font-size="11">No lookahead — missing experts stall the GPU on demand</text>
+
+                    <rect x="250" y="81" width="100" height="32" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.1"/>
+                    <text x="300" y="101" text-anchor="middle" fill="#92400E" font-family="Inter, sans-serif" font-size="10.5" font-weight="500">Fetch N+1</text>
+
+                    <rect x="472" y="81" width="100" height="32" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.1"/>
+                    <text x="522" y="101" text-anchor="middle" fill="#92400E" font-family="Inter, sans-serif" font-size="10.5" font-weight="500">Fetch N+2</text>
+
+                    <rect x="132" y="138" width="114" height="36" rx="6" fill="#5A5B56"/>
+                    <text x="189" y="160" text-anchor="middle" fill="#F8F8F6" font-family="Inter, sans-serif" font-size="11.5" font-weight="500">Layer N</text>
+
+                    <rect x="250" y="138" width="100" height="36" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-dasharray="4 3" stroke-width="1.1"/>
+                    <text x="300" y="160" text-anchor="middle" fill="#B91C1C" font-family="Inter, sans-serif" font-size="11" font-weight="500">GPU stall</text>
+
+                    <rect x="354" y="138" width="114" height="36" rx="6" fill="#5A5B56"/>
+                    <text x="411" y="160" text-anchor="middle" fill="#F8F8F6" font-family="Inter, sans-serif" font-size="11.5" font-weight="500">Layer N+1</text>
+
+                    <rect x="472" y="138" width="100" height="36" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-dasharray="4 3" stroke-width="1.1"/>
+                    <text x="522" y="160" text-anchor="middle" fill="#B91C1C" font-family="Inter, sans-serif" font-size="11" font-weight="500">GPU stall</text>
+
+                    <rect x="576" y="138" width="114" height="36" rx="6" fill="#5A5B56"/>
+                    <text x="633" y="160" text-anchor="middle" fill="#F8F8F6" font-family="Inter, sans-serif" font-size="11.5" font-weight="500">Layer N+2</text>
+                  </g>
+                </svg>
+              </div>
+              <figcaption id="pipeline-caption" class="mt-3 text-xs text-[#7E7F7A]">
+                Routing signals trigger asynchronous staging half a step ahead of compute, eliminating GPU idle bubbles.
+              </figcaption>
+            </figure>
+
+            <p class="text-[#4E4F4B]">
+              TokenFlow elevates data movement from an ad-hoc, inside-the-kernel fallback to a global runtime <strong class="text-[#1C1D1B] font-semibold">Lookahead Prefetching</strong> policy that keeps data transfer half a step ahead of compute:
+            </p>
+
+            <ul class="space-y-3 text-[#4E4F4B]">
+              <li class="flex gap-3">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#3A8F12] mt-2.5 shrink-0"></span>
+                <span><strong class="text-[#1C1D1B] font-semibold">Compute–Transfer Overlap:</strong> Asynchronously stages data likely needed in upcoming layers while current kernels are actively executing.</span>
+              </li>
+              <li class="flex gap-3">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#3A8F12] mt-2.5 shrink-0"></span>
+                <span><strong class="text-[#1C1D1B] font-semibold">Execution-Paced Staging:</strong> Uses expert routing signals and context state to guide prefetch targets instead of blindly flooding memory.</span>
+              </li>
+              <li class="flex gap-3">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#3A8F12] mt-2.5 shrink-0"></span>
+                <span><strong class="text-[#1C1D1B] font-semibold">Thrashing Prevention:</strong> Under tight budgets, prioritizes high-reuse weights so local hit-rate gains do not trigger global memory pressure.</span>
+              </li>
+            </ul>
+
+            <p class="text-[#4E4F4B]">
+              The goal of lookahead prefetching is to squeeze idle wait time out of the execution pipeline, improving responsiveness and sustained generation (while TTFT, long-context behavior, and sustained endurance remain subject to dedicated workload benchmarks).
+            </p>
+          </div>
+
+          <!-- 3.3 Budgeted Residency -->
+          <div id="mech-residency" class="scroll-mt-24 space-y-6 pt-6 border-t border-[#E6E5E0]">
+            <h3 class="text-xl sm:text-[1.35rem] font-semibold tracking-tight text-[#1C1D1B]">
+              <span class="text-[#9A9B95] font-normal mr-2">3.3</span>Budgeted Residency: Solving What to Keep
+            </h3>
+
+            <p class="text-[#4E4F4B]">
+              Effective memory budget is never a static number—it fluctuates continuously with context length, concurrent requests, and background OS activity. Reserving worst-case memory at startup wastes capacity that could host a larger model; allocating purely on demand leaves the runtime blind under pressure.
+            </p>
+
+            <p class="text-[#4E4F4B]">
+              TokenFlow treats residency as an explicit budgeting problem:
+            </p>
+
+            <ol class="space-y-3 text-[#4E4F4B]">
+              <li class="flex gap-3">
+                <span class="text-xs font-semibold text-[#3A8F12] mt-1 tabular">1.</span>
+                <span>Weights are structured at <strong class="text-[#1C1D1B] font-semibold">expert granularity</strong> as addressable, swappable units.</span>
+              </li>
+              <li class="flex gap-3">
+                <span class="text-xs font-semibold text-[#3A8F12] mt-1 tabular">2.</span>
+                <span>At each phase, the runtime computes an active working set and tracks its exact memory footprint against the current budget.</span>
+              </li>
+              <li class="flex gap-3">
+                <span class="text-xs font-semibold text-[#3A8F12] mt-1 tabular">3.</span>
+                <span>When the budget tightens, eviction is not uniform—experts are ranked by <strong class="text-[#1C1D1B] font-semibold">expected reuse</strong>, retaining high-frequency experts while evicting cold ones. When the budget relaxes, upcoming experts are pulled back proactively before compute stalls.</span>
+              </li>
+            </ol>
+
+            <p class="text-[#4E4F4B]">
+              TokenFlow exposes this budget control directly to the user via the <span class="inline-token">RGE</span> knob.
+            </p>
+
+            <!-- FIGURE 5: Unified Paper-and-Ink Budgeted Residency -->
+            <figure class="rounded-xl bg-white border border-[#E6E5E0] p-6 sm:p-7">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                <div>
+                  <div class="text-xs text-[#7E7F7A] mb-0.5">Figure 5 · Budgeted residency</div>
+                  <h3 class="text-[15px] font-semibold text-[#1C1D1B]">Reuse-ranked eviction under the RGE knob</h3>
+                </div>
+                <div class="inline-flex rounded-full p-1 bg-[#F1F0EC] border border-[#E6E5E0] text-xs font-medium">
+                  <button type="button" aria-pressed="true" id="rge-btn-full" class="px-3.5 py-1 rounded-full bg-white text-[#1C1D1B] shadow-sm transition-colors">Full Residency</button>
+                  <button type="button" aria-pressed="false" id="rge-btn-half" class="px-3.5 py-1 rounded-full text-[#7E7F7A] hover:text-[#1C1D1B] transition-colors">Low Memory (RGE=0.5)</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <div class="md:col-span-7">
+                  <div class="flex items-center justify-between text-xs text-[#7E7F7A] mb-2.5">
+                    <span>Illustrative working set (ranked by reuse)</span>
+                    <span id="rge-resident-count" class="font-medium text-[#3A8F12] tabular">16 / 16 resident</span>
+                  </div>
+                  <div id="expert-grid" class="grid grid-cols-4 gap-2"></div>
+                </div>
+
+                <div class="md:col-span-5 p-5 rounded-lg bg-[#F8F8F6] border border-[#E6E5E0] space-y-5">
+                  <div>
+                    <div class="flex items-baseline justify-between text-xs text-[#7E7F7A] mb-1">
+                      <span>Prefill (M5 Pro 48 GB)</span>
+                      <span id="rge-prefill-pct" class="font-semibold text-[#3A8F12] tabular">100.0%</span>
+                    </div>
+                    <div id="rge-prefill-val" class="text-2xl font-semibold text-[#1C1D1B] tabular mb-2">2,828.12 <span class="text-xs font-normal text-[#7E7F7A]">tok/s</span></div>
+                    <div class="w-full h-1.5 rounded-full bg-[#E6E5E0] overflow-hidden">
+                      <div id="rge-prefill-bar" class="h-full bg-[#2D2E2B] rounded-full transition-all duration-300" style="width: 100%"></div>
+                    </div>
+                  </div>
+                  <div class="pt-4 border-t border-[#E6E5E0]">
+                    <div class="flex items-baseline justify-between text-xs text-[#7E7F7A] mb-1">
+                      <span>Decode (M5 Pro 48 GB)</span>
+                      <span id="rge-decode-pct" class="font-semibold text-[#3A8F12] tabular">100.0%</span>
+                    </div>
+                    <div id="rge-decode-val" class="text-2xl font-semibold text-[#1C1D1B] tabular mb-2">114.03 <span class="text-xs font-normal text-[#7E7F7A]">tok/s</span></div>
+                    <div class="w-full h-1.5 rounded-full bg-[#E6E5E0] overflow-hidden">
+                      <div id="rge-decode-bar" class="h-full bg-[#3A8F12] rounded-full transition-all duration-300" style="width: 100%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </figure>
+
+            <p class="text-[#4E4F4B]">
+              Accordingly, we do not measure success by <em>“how many gigabytes were saved,”</em> but by <strong class="text-[#1C1D1B] font-semibold">“how much throughput is preserved under a given memory budget”</strong>—and whether performance degrades smoothly and predictably from full residency to constrained budgets, rather than collapsing into paging thrash.
+            </p>
+          </div>
+        </section>
+
+        <!-- SECTION 4: BENCHMARKS -->
+        <section id="benchmarks" class="scroll-mt-24 space-y-8">
+          <h2 class="text-2xl sm:text-[1.85rem] font-semibold tracking-[-0.025em] text-[#1C1D1B]">
+            <span class="text-[#9A9B95] font-normal mr-2.5">4</span>Benchmarks: Observed Performance on Apple Silicon
+          </h2>
+
+          <p class="text-[#4E4F4B]">
+            All measurements below were recorded on an <strong class="text-[#1C1D1B] font-semibold">M5 Pro with 48 GB of unified memory</strong>, focusing on Prefill and Decode throughput (measured in <span class="inline-token">tok/s</span>).
+          </p>
+
+          <!-- FIGURE 6: Unified Paper-and-Ink Benchmarks -->
+          <figure class="rounded-xl bg-white border border-[#E6E5E0] p-6 sm:p-7">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-[#E6E5E0]">
+              <div>
+                <div class="text-xs text-[#7E7F7A] mb-0.5">Figure 6 · Apple M5 Pro (48 GB)</div>
+                <h3 id="bench-chart-title" class="text-[15px] font-semibold text-[#1C1D1B]">4.1 Runtime Comparison (Full Residency)</h3>
+              </div>
+              <div class="inline-flex flex-wrap rounded-full p-1 bg-[#F1F0EC] border border-[#E6E5E0] text-xs font-medium gap-0.5">
+                <button type="button" aria-pressed="true" data-bench="runtime" class="bench-tab px-3.5 py-1 rounded-full bg-white text-[#1C1D1B] shadow-sm transition-colors">4.1 Runtime</button>
+                <button type="button" aria-pressed="false" data-bench="gguf" class="bench-tab px-3.5 py-1 rounded-full text-[#7E7F7A] hover:text-[#1C1D1B] transition-colors">4.2 GGUF Path</button>
+                <button type="button" aria-pressed="false" data-bench="rge" class="bench-tab px-3.5 py-1 rounded-full text-[#7E7F7A] hover:text-[#1C1D1B] transition-colors">4.3 RGE=0.5</button>
+                <button type="button" aria-pressed="false" data-bench="profile" class="bench-tab px-3.5 py-1 rounded-full text-[#7E7F7A] hover:text-[#1C1D1B] transition-colors">Two-Phase Map</button>
+              </div>
+            </div>
+
+            <div id="bench-bar-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+              <div>
+                <div class="text-xs font-medium text-[#7E7F7A] mb-2">Prefill throughput (tok/s)</div>
+                <div class="relative h-64 sm:h-72 w-full">
+                  <canvas id="prefill-chart"></canvas>
+                </div>
+              </div>
+              <div>
+                <div class="text-xs font-medium text-[#7E7F7A] mb-2">Decode throughput (tok/s)</div>
+                <div class="relative h-64 sm:h-72 w-full">
+                  <canvas id="decode-chart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div id="bench-scatter-wrap" class="hidden mt-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs text-[#7E7F7A]">
+                <span>Prefill vs. Decode across all observed runs</span>
+                <span class="text-[#3A8F12] font-medium">Top-right is faster in both phases</span>
+              </div>
+              <div class="relative h-72 sm:h-80 w-full">
+                <canvas id="scatter-chart"></canvas>
+              </div>
+              <p class="mt-3 text-xs text-[#7E7F7A]">
+                Note: Points span different weight formats (TokenFlow affine, community 4-bit, and GGUF Q4_K_M); see Section 4.1 caveat.
+              </p>
+            </div>
+          </figure>
+
+          <!-- 4.1 Table & Caveat -->
+          <div class="space-y-4">
+            <h3 class="text-lg font-semibold text-[#1C1D1B]">4.1 Runtime Comparison (Full Residency)</h3>
+            <div class="overflow-x-auto rounded-xl border border-[#E6E5E0] bg-white">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="border-b border-[#E6E5E0] bg-[#F8F8F6] text-xs font-medium text-[#7E7F7A]">
+                    <th class="py-3.5 px-4">Model &amp; Configuration</th>
+                    <th class="py-3.5 px-4">Runtime</th>
+                    <th class="py-3.5 px-4 text-right">Prefill (tok/s)</th>
+                    <th class="py-3.5 px-4 text-right">Decode (tok/s)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#EFECE6]">
+                  <tr class="bg-[#EEF7E8]/60">
+                    <td class="py-3.5 px-4 font-medium text-[#1C1D1B]">Qwen3.6 affine, Full Residency</td>
+                    <td class="py-3.5 px-4 font-semibold text-[#3A8F12]">TokenFlow</td>
+                    <td class="py-3.5 px-4 font-semibold text-right text-[#1C1D1B] tabular">2,828.12</td>
+                    <td class="py-3.5 px-4 font-semibold text-right text-[#1C1D1B] tabular">114.03</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4 text-[#5E5F5A] text-[13px]">mlx-community/Qwen3.6-35B-A3B-4bit</td>
+                    <td class="py-3.5 px-4 text-[#5E5F5A]">Lily</td>
+                    <td class="py-3.5 px-4 text-right text-[#4E4F4B] tabular">2,241.20</td>
+                    <td class="py-3.5 px-4 text-right text-[#4E4F4B] tabular">108.00</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4 text-[#5E5F5A] text-[13px]">mlx-community/Qwen3.6-35B-A3B-4bit</td>
+                    <td class="py-3.5 px-4 text-[#5E5F5A]">mlx-vlm</td>
+                    <td class="py-3.5 px-4 text-right text-[#4E4F4B] tabular">2,556.90</td>
+                    <td class="py-3.5 px-4 text-right text-[#4E4F4B] tabular">92.064</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-[#4E4F4B] text-sm sm:text-base">
+              In this test run, TokenFlow’s Prefill throughput is <strong class="text-[#1C1D1B]">~26.2% higher</strong> than Lily and <strong class="text-[#1C1D1B]">~10.6% higher</strong> than mlx-vlm; Decode throughput is <strong class="text-[#1C1D1B]">~5.6% higher</strong> than Lily and <strong class="text-[#1C1D1B]">~23.9% higher</strong> than mlx-vlm.
+            </p>
+            <div class="pl-4 py-1 border-l-2 border-[#D7D6D0] text-xs sm:text-sm text-[#6E6F6A] leading-relaxed">
+              <strong class="font-medium text-[#1C1D1B]">Caveat:</strong> These figures reflect the specific configurations recorded in this run. Quantization equivalence between TokenFlow affine and the community 4-bit weights has not yet been formally verified; performance differences should not be attributed solely to the runtime, nor generalized across all hardware configurations and workloads.
+            </div>
+          </div>
+
+          <!-- 4.2 GGUF Execution Path -->
+          <div class="space-y-4 pt-2">
+            <h3 class="text-lg font-semibold text-[#1C1D1B]">4.2 GGUF Execution Path</h3>
+            <div class="overflow-x-auto rounded-xl border border-[#E6E5E0] bg-white">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="border-b border-[#E6E5E0] bg-[#F8F8F6] text-xs font-medium text-[#7E7F7A]">
+                    <th class="py-3.5 px-4">Weights &amp; Processing</th>
+                    <th class="py-3.5 px-4">Runtime</th>
+                    <th class="py-3.5 px-4 text-right">Prefill (tok/s)</th>
+                    <th class="py-3.5 px-4 text-right">Decode (tok/s)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#EFECE6]">
+                  <tr class="bg-[#EEF7E8]/60">
+                    <td class="py-3.5 px-4 text-[13px] font-medium text-[#1C1D1B]">Qwen3.6-35B-A3B-UD-Q4_K_M.gguf</td>
+                    <td class="py-3.5 px-4 font-semibold text-[#3A8F12]">TokenFlow</td>
+                    <td class="py-3.5 px-4 font-semibold text-right text-[#1C1D1B] tabular">2,313.56</td>
+                    <td class="py-3.5 px-4 text-right text-[#4E4F4B] tabular">67.29</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4 text-[#5E5F5A]">Same GGUF, converted via Kapitsa</td>
+                    <td class="py-3.5 px-4 text-[#5E5F5A]">Kapitsa</td>
+                    <td class="py-3.5 px-4 text-right text-[#4E4F4B] tabular">1,031.00</td>
+                    <td class="py-3.5 px-4 font-semibold text-right text-[#1C1D1B] tabular">73.80</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-[#4E4F4B]">
+              On the GGUF path, TokenFlow delivers more than 2× the Prefill throughput (2,313.56 vs. 1,031.00 tok/s), while Kapitsa leads in Decode (73.80 vs. 67.29 tok/s). This contrast reinforces why Prefill and Decode must be evaluated as distinct execution regimes—a system’s behavior is a two-phase profile, not a single headline number.
+            </p>
+          </div>
+
+          <!-- 4.3 Graceful Degradation -->
+          <div class="space-y-4 pt-2">
+            <h3 class="text-lg font-semibold text-[#1C1D1B]">4.3 Graceful Degradation Under Constrained Memory (RGE=0.5)</h3>
+            <p class="text-[#4E4F4B]">
+              Comparing full residency against a 50% memory budget (<span class="inline-token">RGE=0.5</span>) on the same M5 Pro (48 GB) system:
+            </p>
+            <div class="overflow-x-auto rounded-xl border border-[#E6E5E0] bg-white">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="border-b border-[#E6E5E0] bg-[#F8F8F6] text-xs font-medium text-[#7E7F7A]">
+                    <th class="py-3.5 px-4">Configuration</th>
+                    <th class="py-3.5 px-4 text-right">Prefill (tok/s)</th>
+                    <th class="py-3.5 px-4 text-right">Decode (tok/s)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#EFECE6]">
+                  <tr>
+                    <td class="py-3.5 px-4 font-medium text-[#1C1D1B]">Full Residency</td>
+                    <td class="py-3.5 px-4 text-right text-[#4E4F4B] tabular">2,828.12</td>
+                    <td class="py-3.5 px-4 text-right text-[#4E4F4B] tabular">114.03</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4 font-medium text-[#1C1D1B]">Low Memory (RGE=0.5)</td>
+                    <td class="py-3.5 px-4 text-right text-[#4E4F4B] tabular">2,716.86</td>
+                    <td class="py-3.5 px-4 text-right text-[#4E4F4B] tabular">82.19</td>
+                  </tr>
+                  <tr class="bg-[#EEF7E8]/70">
+                    <td class="py-3.5 px-4 font-semibold text-[#3A8F12]">Throughput Retention vs. Full Residency</td>
+                    <td class="py-3.5 px-4 font-semibold text-right text-[#3A8F12] tabular">96.1%</td>
+                    <td class="py-3.5 px-4 font-semibold text-right text-[#3A8F12] tabular">72.1%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-[#4E4F4B]">
+              Cutting the residency budget in half still preserves <strong class="text-[#1C1D1B] font-semibold">96.1%</strong> of Prefill throughput and <strong class="text-[#1C1D1B] font-semibold">72.1%</strong> of Decode speed—demonstrating that budgeted residency and lookahead prefetching allow users to trade memory footprint for speed smoothly and predictably.
+            </p>
+          </div>
+        </section>
+
+        <!-- SECTION 5: INDUSTRY LANDSCAPE -->
+        <section id="landscape" class="scroll-mt-24 space-y-6">
+          <h2 class="text-2xl sm:text-[1.85rem] font-semibold tracking-[-0.025em] text-[#1C1D1B]">
+            <span class="text-[#9A9B95] font-normal mr-2.5">5</span>Where TokenFlow Fits in the Industry Landscape
+          </h2>
+
+          <p class="text-[#4E4F4B]">
+            Edge inference optimization is advancing along several distinct architectural fronts:
+          </p>
+
+          <!-- Flat Architectural 2x2 Hairline Grid (No Mixed Dark Card!) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 border-t border-[#E6E5E0]">
+            <div class="py-5 sm:pr-6 border-b border-[#E6E5E0] sm:border-r">
+              <div class="text-xs text-[#7E7F7A] mb-1">Perplexity</div>
+              <h3 class="font-semibold text-sm text-[#1C1D1B] mb-1.5">Model-specific specialization (Lily)</h3>
+              <p class="text-sm text-[#5E5F5A] leading-relaxed">
+                Perplexity’s public overview of <strong class="text-[#1C1D1B]">Lily</strong> highlights model-specific runtimes, staged execution, and custom Apple Silicon kernels.
+              </p>
+            </div>
+
+            <div class="py-5 sm:pl-6 border-b border-[#E6E5E0]">
+              <div class="text-xs text-[#7E7F7A] mb-1">Apple Silicon tuning</div>
+              <h3 class="font-semibold text-sm text-[#1C1D1B] mb-1.5">Hardware-profiled memory planning (Kapitsa)</h3>
+              <p class="text-sm text-[#5E5F5A] leading-relaxed">
+                <strong class="text-[#1C1D1B]">Kapitsa</strong>’s public release notes focus on MoE support, memory planning, device profiling, and Apple Silicon–specific tuning.
+              </p>
+            </div>
+
+            <div class="py-5 sm:pr-6 border-b sm:border-b-0 border-[#E6E5E0] sm:border-r">
+              <div class="text-xs text-[#7E7F7A] mb-1">Wulianghuo</div>
+              <h3 class="font-semibold text-sm text-[#1C1D1B] mb-1.5">Heterogeneous edge orchestration (Ember)</h3>
+              <p class="text-sm text-[#5E5F5A] leading-relaxed">
+                <strong class="text-[#1C1D1B]">Ember</strong> (publicly disclosed by Wulianghuo) emphasizes heterogeneous scheduling across CPU, GPU, NPU, and storage-compute coordination.
+              </p>
+            </div>
+
+            <div class="py-5 sm:pl-6 bg-[#EEF7E8]/45 sm:-mx-0 px-4 sm:px-6 rounded-b-lg sm:rounded-none">
+              <div class="text-xs font-medium text-[#3A8F12] mb-1">TokenFlow</div>
+              <h3 class="font-semibold text-sm text-[#1C1D1B] mb-1.5">End-to-End Coherence</h3>
+              <p class="text-sm text-[#4E4F4B] leading-relaxed">
+                Rather than treating kernels, runtime scheduling, storage access, and hardware as separable layers, we optimize the entire path from <em>“data is needed by compute”</em> to <em>“data is ready in place.”</em>
+              </p>
+            </div>
+          </div>
+
+          <p class="text-[#4E4F4B]">
+            Each of these directions pushes local AI forward. That reflects our core engineering conviction: <strong class="text-[#1C1D1B] font-semibold">true edge performance comes not just from faster compute units, but from eliminating pipeline stalls, aligning data layout with sparse workloads, and turning memory constraints into scheduling freedom.</strong>
+          </p>
+        </section>
+
+        <!-- SECTION 6: CONCLUSION -->
+        <section id="conclusion" class="scroll-mt-24 space-y-6">
+          <h2 class="text-2xl sm:text-[1.85rem] font-semibold tracking-[-0.025em] text-[#1C1D1B]">
+            <span class="text-[#9A9B95] font-normal mr-2.5">6</span>Conclusion: Making Local Models Feel Native
+          </h2>
+
+          <p class="text-[#4E4F4B]">
+            Running large MoE models locally is crossing the threshold from <em>“technically possible”</em> to <em>“effortlessly usable.”</em> Users shouldn’t have to care how many Metal threadgroups a kernel dispatches or how expert weights are paged behind the scenes. What matters is whether the model responds immediately, streams smoothly, and runs reliably on the machine already on their desk.
+          </p>
+
+          <p class="text-[#4E4F4B]">
+            TokenFlow converges these systems layers into a single, cohesive execution pipeline—translating hardware potential through custom kernels, orchestrating phases in the runtime, and eliminating data stalls through lookahead prefetching and budgeted residency.
+          </p>
+
+          <!-- Quiet Editorial Pull-Quote -->
+          <blockquote class="py-7 border-t border-b border-[#E6E5E0]">
+            <p class="text-lg sm:text-[1.25rem] font-medium leading-[1.6] tracking-[-0.015em] text-[#1C1D1B]">
+              “When model architecture, scheduling algorithms, kernel ecosystems, and silicon truly resonate, local AI stops feeling like something <span class="text-[#3A8F12]">crammed onto a device</span>—and starts running as if it were <strong>native</strong> to it.”
+            </p>
+          </blockquote>
+
+          <!-- Quiet Flat Newsletter & Early Access Band -->
+          <div class="pt-6 space-y-6">
+            {% comment %} <div class="flex flex-col md:flex-row md:items-center justify-between gap-5 p-6 rounded-xl bg-white border border-[#E6E5E0]">
+              {% comment %} <div>
+                <h3 class="text-base font-semibold text-[#1C1D1B]">Get new posts and release notes by email.</h3>
+                <p class="text-xs sm:text-sm text-[#7E7F7A] mt-0.5">About twice a month. Unsubscribe anytime.</p>
+              </div> {% endcomment %}
+              {% comment %} {%- form 'customer', id: 'tk-post-newsletter', class: 'flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0' -%}
+                <input type="hidden" name="contact[tags]" value="newsletter">
+                <label for="tk-post-newsletter-email" class="sr-only">Email</label>
+                <input id="tk-post-newsletter-email" type="email" name="contact[email]" required autocomplete="email" placeholder="you@example.com" class="px-3.5 py-2 rounded-full bg-[#F8F8F6] border border-[#E0DFDA] text-sm text-[#1C1D1B] placeholder:text-[#9A9B95] focus:outline-none focus:border-[#3A8F12] sm:w-52">
+                <button type="submit" class="px-4 py-2 rounded-full text-sm font-medium bg-[#1C1D1B] text-[#F8F8F6] hover:opacity-85 transition-opacity">Subscribe</button>
+                {%- if form.posted_successfully? -%}
+                  <p class="text-xs text-[#3A8F12] sm:self-center" role="status">Thanks for subscribing.</p>
+                {%- elsif form.errors -%}
+                  <p class="text-xs text-[#B91C1C] sm:self-center" role="alert">{{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}</p>
+                {%- endif -%}
+              {%- endform -%} {% endcomment %}
+            </div> {% endcomment %}
+
+            <div class="flex flex-wrap items-center justify-between gap-4 text-sm text-[#7E7F7A]">
+              <span>Ready to run large local MoE models on your Mac?</span>
+              <div class="flex items-center gap-3">
+                <a href="/products/tokkey-deposit-reservation" id="cta-reserve-link" class="inline-flex items-center gap-1.5 font-medium text-[#3A8F12] hover:underline">
+                  <span>Reserve your spot</span>
+                  <svg class="w-4 h-4" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+                </a>
+                <span class="opacity-30">·</span>
+                <a href="#top" class="inline-flex items-center gap-1 hover:text-[#1C1D1B] transition-colors">
+                  <svg class="w-3.5 h-3.5" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></svg>
+                  <span>Back to top</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </article>
+    </div>
+  </main>
+
+<div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 translate-y-4 opacity-0 pointer-events-none transition-all duration-200 px-4 py-2.5 rounded-full bg-[#1C1D1B] text-[#F8F8F6] text-xs font-medium shadow-md flex items-center gap-2">
+    <svg class="w-4 h-4 text-[#4ABE18]" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>
+    <span id="toast-msg">Copied to clipboard</span>
+  </div>
+</tokkey-post>
+  {%- comment -%} The shared footer is white-on-transparent, so it sits on a black band below the light article {%- endcomment -%}
+  <div class="tk-post-page__footer">{% render 'tokkey-footer' %}</div>
+</div>
+
+<script src="{{ 'tk-chart-4.4.1.umd.js' | asset_url }}" defer></script>
+<script src="{{ 'tokkey-post.js' | asset_url }}" defer></script>
+
+{% stylesheet %}
+  /* Light article page; the Tailwind utilities live in assets/tokkey-post.css */
+  .tk-post-page {
+    background: #f8f8f6;
+  }
+
+  .tk-post {
+    display: block;
+    color: #1c1d1b;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  .tk-post-page__footer {
+    background: #000;
+  }
+
+  .tk-post .prose-body p {
+    font-size: 1.02rem;
+    line-height: 1.82;
+  }
+
+  .tk-post .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Contents scrollspy: the current section's link turns green-edged */
+  .tk-post .toc-link {
+    transition: color .16s ease, border-color .16s ease;
+  }
+
+  .tk-post .toc-link.active {
+    border-left-color: #3a8f12;
+    color: #1c1d1b;
+    font-weight: 600;
+  }
+
+  .tk-post .layer-row {
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  }
+
+  .tk-post .layer-row.active {
+    background-color: #f1f0ec;
+    color: #1c1d1b;
+  }
+
+  .tk-post .layer-row.active .layer-num {
+    color: #3a8f12;
+  }
+
+  .tk-post .expert-cell {
+    transition: all .22s ease;
+  }
+
+  .tk-post input[type="range"] {
+    accent-color: #3a8f12;
+  }
+
+  .tk-post .hatched-overflow {
+    background-image: repeating-linear-gradient(-45deg, rgb(185 28 28 / .14), rgb(185 28 28 / .14) 5px, rgb(185 28 28 / .03) 5px, rgb(185 28 28 / .03) 10px);
+  }
+
+  .tk-post .inline-token {
+    padding: .08rem .38rem;
+    border-radius: .3rem;
+    background-color: #ecebe6;
+    color: #1c1d1b;
+    font-size: .89em;
+    font-weight: 500;
+  }
+
+  #reading-progress {
+    background: #4abe18;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tk-post *,
+    .tk-post *::before,
+    .tk-post *::after {
+      transition: none !important;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.tokkey_post_moe",
+  "tag": "section",
+  "class": "tokkey-post-section"
+}
+{% endschema %}

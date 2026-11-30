@@ -1,20 +1,31 @@
 {% doc %}
   Renders the floating glass nav bar shared by the Tokkey pages: wordmark, page links and the
-  "Reserve your spot" CTA, which links to the deposit reservation product page. Fixed to the viewport so it
+  "Reserve for $5" CTA, which links to the deposit reservation product page. Fixed to the viewport so it
   stays visible while scrolling; render it outside any ancestor with transform, filter or container-type,
-  which would trap the fixed positioning.
+  which would trap the fixed positioning. Pass theme: 'light' on light pages for ink text on frosted white.
+
+  @param {string} [theme] - 'light' for light pages; defaults to the dark glass bar
 
   @example
   {% render 'tokkey-topnav' %}
+  {% render 'tokkey-topnav', theme: 'light' %}
 {% enddoc %}
-<header class="tk-topnav" style="--tk-topnav-bg: url({{ 'tk-nav-bg.png' | asset_url }})">
+{%- liquid
+  assign light = false
+  assign logo = 'tokkey-logo-green.svg'
+  if theme == 'light'
+    assign light = true
+    assign logo = 'tokkey-logo-ink.svg'
+  endif
+-%}
+<header class="tk-topnav{% if light %} tk-topnav--light{% endif %}" style="--tk-topnav-bg: url({{ 'tk-nav-bg.png' | asset_url }})">
   <a class="tk-topnav__logo" href="{{ routes.root_url }}">
-    <img src="{{ 'tokkey-logo-green.svg' | asset_url }}" width="171" height="32" alt="Tokkey">
+    <img src="{{ logo | asset_url }}" width="171" height="32" alt="Tokkey">
   </a>
   <nav class="tk-topnav__menu" aria-label="Main">
     <a class="tk-topnav__link" href="/pages/software">Software</a>
     <a class="tk-topnav__link" href="/pages/about">About</a>
-    <a class="tk-topnav__cta" href="/products/tokkey-deposit-reservation">Reserve your spot</a>
+    <a class="tk-topnav__cta" href="/products/tokkey-deposit-reservation">Reserve for $5</a>
   </nav>
 </header>
 
@@ -85,6 +96,31 @@
 
   .tk-topnav .tk-topnav__cta:focus-visible {
     border-radius: 23px;
+  }
+
+  /* Light pages: frosted white bar, ink links and an ink CTA */
+  .tk-topnav--light {
+    background: rgb(247 247 242 / .82);
+    box-shadow: 0 1px 0 rgb(17 17 16 / .06);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+  }
+
+  .tk-topnav--light .tk-topnav__link {
+    color: #5c5c58;
+  }
+
+  .tk-topnav--light .tk-topnav__link:hover {
+    color: #111110;
+  }
+
+  .tk-topnav--light .tk-topnav__cta {
+    background: #111110;
+    color: #fff;
+  }
+
+  .tk-topnav--light a:focus-visible {
+    outline-color: #111110;
   }
 
   @media (max-width: 768px) {

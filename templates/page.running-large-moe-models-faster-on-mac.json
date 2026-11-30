@@ -1,0 +1,12 @@
+{
+  "layout": "tokkey",
+  "sections": {
+    "tokkey_post_moe": {
+      "type": "tokkey-post-moe",
+      "settings": {}
+    }
+  },
+  "order": [
+    "tokkey_post_moe"
+  ]
+}
