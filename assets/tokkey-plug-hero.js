@@ -7,8 +7,9 @@
  * The animation loop only runs while the hero is on screen.
  */
 class TokkeyPlugHero extends HTMLElement {
-  /** Perspective in px; must match `.x-view` */
+  /** Perspective in px and vertical perspective origin (share of 1080); must match `.x-view` */
   static PERSPECTIVE = 1600;
+  static ORIGIN_Y = 0.45;
 
   /** Intro fly-in length in ms */
   static INTRO = 1800;
@@ -116,7 +117,7 @@ class TokkeyPlugHero extends HTMLElement {
     const h = innerHeight;
     this.scale = Math.max(w / 1920, h / 1080);
     this.shiftX = 0;
-    // Phones skip the far layer's blur: re-filtering a 2112px 3D layer every frame costs too much GPU memory
+    // Phones hide the layer stack (it exhausts iOS GPU memory) and show a pre-rendered still instead
     this.phone = w < 768;
     let fx = 0;
     if (w < 768) {
@@ -229,6 +230,47 @@ class TokkeyPlugHero extends HTMLElement {
   /** @param {number} now - rAF timestamp */
   frame(now) {
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const P = TokkeyPlugHero.PERSPECTIVE;
+    // Vanishing point height in stage px (the perspective origin)
+    const oy = 1080 * TokkeyPlugHero.ORIGIN_Y;
+
+    const elapsed = now - this.t0;
+    if (!this.phone) this.animateScene(now, elapsed);
+
+    // Headline: pulled in front of the devices and scaled back to its design size
+    const Z = TokkeyPlugHero.HEADLINE_Z;
+    const mag = P / (P - Z);
+    const centreY = this.headline.offsetTop + this.headline.offsetHeight / 2;
+    const hy = (centreY - oy) * (1 / mag - 1);
+    if (this.phone) {
+      // Phones are flat: the same projection reduces to a shift and scale about the vanishing point
+      const f = P / (P - Z * this.scale);
+      const ty = oy + (centreY + hy - oy) * f - centreY;
+      this.headline.style.transform = `translate(${-this.shiftX}px, ${ty}px) scale(${f / mag})`;
+    } else {
+      this.headline.style.transform = `translate3d(${-this.shiftX}px, ${hy}px, ${Z}px) scale(${1 / mag})`;
+    }
+
+    // CTA sits under the headline's bottom edge and fades in after the words land
+    if (this.cta) {
+      const pinRect = this.pin.getBoundingClientRect();
+      const hlRect = this.headline.getBoundingClientRect();
+      const o = this.reducedMotion ? 1 : clamp((elapsed - 1300) / 700, 0, 1);
+      this.cta.style.top = `${hlRect.bottom - pinRect.top + 28}px`;
+      this.cta.style.opacity = o.toFixed(3);
+      this.cta.style.pointerEvents = o > 0.5 ? 'auto' : 'none';
+    }
+
+    if (this.visible) this.requestFrame();
+  }
+
+  /**
+   * Layer fly-in, copy unfold, pointer tilt, key lights and dots; desktop only
+   * @param {number} now - rAF timestamp
+   * @param {number} elapsed - ms since the intro started
+   */
+  animateScene(now, elapsed) {
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     const lerp = (a, b, t) => a + (b - a) * t;
     const ease = (t) => 1 - Math.pow(1 - t, 3);
     const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -241,8 +283,6 @@ class TokkeyPlugHero extends HTMLElement {
       this.unfold(u);
       if (u >= 1) this.unfoldDone = true;
     }
-
-    const elapsed = now - this.t0;
 
     // Camera holds still; only a slight tilt with the pointer
     this.mouse.x = lerp(this.mouse.x, this.mouse.tx, 0.06);
@@ -267,7 +307,7 @@ class TokkeyPlugHero extends HTMLElement {
       }
       if (k === 'far') {
         opacity = clamp(intro * 1.6, 0, 1);
-        blur = this.phone ? 0 : 4;
+        blur = 4;
       }
       if (k === 'bg' || k === 'dots') opacity = lerp(0.4, 1, introEased);
       el.style.transform = `translate3d(${x}px, ${y}px, ${zi}px) scale(${comp})`;
@@ -288,25 +328,6 @@ class TokkeyPlugHero extends HTMLElement {
       for (const e of key.dim) e.style.opacity = dim;
     });
     this.drawDots(now / 1000, Math.max(...this.keys.map((key) => key.level)));
-
-    // Headline: pulled in front of the devices and scaled back to its design size
-    const Z = TokkeyPlugHero.HEADLINE_Z;
-    const mag = P / (P - Z);
-    const centreY = this.headline.offsetTop + this.headline.offsetHeight / 2;
-    const oy = (centreY - 1080 * 0.45) * (1 / mag - 1);
-    this.headline.style.transform = `translate3d(${-this.shiftX}px, ${oy}px, ${Z}px) scale(${1 / mag})`;
-
-    // CTA sits under the headline's bottom edge and fades in after the words land
-    if (this.cta) {
-      const pinRect = this.pin.getBoundingClientRect();
-      const hlRect = this.headline.getBoundingClientRect();
-      const o = this.reducedMotion ? 1 : clamp((elapsed - 1300) / 700, 0, 1);
-      this.cta.style.top = `${hlRect.bottom - pinRect.top + 28}px`;
-      this.cta.style.opacity = o.toFixed(3);
-      this.cta.style.pointerEvents = o > 0.5 ? 'auto' : 'none';
-    }
-
-    if (this.visible) this.requestFrame();
   }
 
   /** "AI" flicks through the flicker faces after the headline lands, then settles on the headline face */

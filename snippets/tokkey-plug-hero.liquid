@@ -4,6 +4,8 @@
   Once the hero is mostly in view the sequence plays on a timer: layers fly in, the fanned device
   copies unfold, the headline rises, "AI" flicks through ten typefaces and the Tokkey keys light one
   by one. Nothing is driven by scroll. Animation is driven by assets/tokkey-plug-hero.js.
+  Phones (<768px) skip the layer stack, which crashes iOS tabs, and fade in tk-x10-still-m.webp: a
+  pre-rendered frame of the finished scene, captured from these layers in their final phone pose.
 
   @example
   {% render 'tokkey-plug-hero' %}
@@ -24,21 +26,28 @@
   @font-face { font-family: 'HV EBG'; src: url({{ 'tk-hv-ebgaramond-i.woff2' | asset_url }}) format('woff2'); font-style: italic; font-weight: 400; font-display: block; }
 {% endstyle %}
 
+{%- comment -%} Phones fetch nothing for the layers; a 1×1 blank stands in for their renders {%- endcomment -%}
+{%- assign blank_src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' -%}
 <section id="plug-hero" aria-label="Plug in. Run bigger AI.">
 <tokkey-plug-hero class="x10">
   <div class="x-pin">
     <div class="x-view">
       <div class="x-stage">
         <div class="x-cam">
+          <picture class="x-still">
+            <source media="(max-width: 767px)" srcset="{{ 'tk-x10-still-m.webp' | asset_url }}">
+            <img src="{{ blank_src }}" width="3168" height="1782" alt="Tokkey plugged into a Mac mini and a MacBook. Concept render">
+          </picture>
           {%- comment -%} Far → near; data-z is depth in px (negative = further away) {%- endcomment -%}
           <div class="x-ly" data-z="-900" data-k="bg">
             <picture>
-              <source media="(max-width: 768px)" srcset="{{ 'tk-x10-bg-m.webp' | asset_url }}">
+              <source media="(max-width: 767px)" srcset="{{ blank_src }}">
               <img src="{{ 'tk-x10-bg.webp' | asset_url }}" width="2112" height="1188" alt="">
             </picture>
           </div>
           <div class="x-ly" data-z="-880" data-k="dots"><canvas class="x-dots" width="2112" height="1188"></canvas></div>
           {% render 'tokkey-plug-hero-device',
+            blank_src: blank_src,
             key: 'far',
             z: -520,
             matrix: '0.866025,-0.500000,0.500000,0.866025,-8.804688,-74.741455',
@@ -53,6 +62,7 @@
             <span class="x-l2"><span class="x-w" style="--i:2">Run</span> <span class="x-w" style="--i:3">bigger</span> <span class="x-w" style="--i:4"><span class="x-ai">AI</span><i>.</i></span></span>
           </h2>
           {% render 'tokkey-plug-hero-device',
+            blank_src: blank_src,
             key: 'laptop',
             z: 260,
             dy: -216,
@@ -64,6 +74,7 @@
             alt: 'Tokkey plugged into a MacBook. Concept render'
           %}
           {% render 'tokkey-plug-hero-device',
+            blank_src: blank_src,
             key: 'front',
             z: 420,
             dy: -54,
@@ -161,6 +172,11 @@
     display: contents;
   }
 
+  .x-still {
+    display: none;
+  }
+
+  .x-still img,
   .x-ly img,
   .x-ly canvas {
     display: block;
@@ -282,6 +298,18 @@
     animation-delay: calc(.55s + var(--i) * 70ms);
   }
 
+  @keyframes x10StillIn {
+    from {
+      opacity: 0;
+      transform: scale(1.06);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
   @keyframes x10WordIn {
     to {
       opacity: 1;
@@ -347,15 +375,44 @@
 
   /* Phones: the 16:9 frame is height-fitted on the Mac minis; the headline breaks after "in." */
   @media (max-width: 767px) {
-    /* Fewer GPU layers: each fanned copy would otherwise get its own full-size backing store
-       (the laptop render is 3694px wide), which exhausts iOS Safari's memory and crashes the tab.
-       Copies now paint into their device layer, and no layer reserves an animated filter. */
-    .x-ly {
-      will-change: transform, opacity;
+    /* Phones: the layer stack (3D or flat) exhausts iOS WebKit's GPU memory and the tab reloads,
+       so phones hide it and show the pre-rendered still instead; nothing else reserves a layer */
+    .x-view {
+      perspective: none;
     }
 
-    .x-ly .x-cp {
+    .x-stage,
+    .x-cam,
+    .x-hl {
+      transform-style: flat;
       will-change: auto;
+    }
+
+    .x-ly {
+      display: none;
+    }
+
+    .x-still {
+      display: block;
+      position: absolute;
+      left: -96px;
+      top: -54px;
+      width: 2112px;
+      height: 1188px;
+      opacity: 0;
+    }
+
+    .x-ready .x-still {
+      animation: x10StillIn 1.8s var(--x10-ease) forwards;
+    }
+
+    /* Mac minis at 75%, shrunk about the bottom centre of the phone view (stage x 560, see fit()'s
+       shiftX) in layer px; the top fades out so the still's edge melts into the black */
+    .x-still img {
+      transform: scale(.75);
+      transform-origin: 656px 1134px;
+      -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%);
+      mask-image: linear-gradient(180deg, transparent, #000 30%);
     }
 
     .x-hl {
@@ -377,6 +434,11 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .x-ready .x-still {
+      animation: none;
+      opacity: 1;
+    }
+
     .x-ready .x-hl .x-w {
       animation: none;
       opacity: 1;

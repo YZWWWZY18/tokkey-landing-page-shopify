@@ -12,15 +12,14 @@
   @param {number} height - Rendered device height in px
   @param {string} key_rect - Key face position and size as 'left,top,width,height' in px
   @param {string} [alt] - Alt text of the first copy; the other copies are decorative
+  @param {string} blank_src - Image phones load in place of the render (they show the hero's still instead)
 
   @example
-  {% render 'tokkey-plug-hero-device', key: 'front', z: 420, dy: -54, matrix: '1,0,0,1,0,0', copies: '0:0:0|15:611.98:1390.18', width: 1357.6, height: 1018.2, key_rect: '350.9,492.9,170.9,231.9', alt: 'Tokkey plugged into a Mac mini' %}
+  {% render 'tokkey-plug-hero-device', blank_src: blank_src, key: 'front', z: 420, dy: -54, matrix: '1,0,0,1,0,0', copies: '0:0:0|15:611.98:1390.18', width: 1357.6, height: 1018.2, key_rect: '350.9,492.9,170.9,231.9', alt: 'Tokkey plugged into a Mac mini' %}
 {% enddoc %}
 
 {%- liquid
   assign rd_url = 'tk-x10-' | append: key | append: '.webp' | asset_url
-  # Phones get a downscaled render; layout size comes from the inline style, so the pixel size can differ
-  assign rd_m_url = 'tk-x10-' | append: key | append: '-m.webp' | asset_url
   assign dim_url = 'tk-x10-' | append: key | append: '-dim.webp' | asset_url
   assign glow_url = 'tk-x10-' | append: key | append: '-glow.webp' | asset_url
   assign kr = key_rect | split: ','
@@ -39,7 +38,7 @@
     {%- if forloop.first and alt != blank -%}{%- assign described = true -%}{%- endif -%}
     <div class="x-cp" data-phi="{{ c[0] }}" data-cx="{{ c[1] }}" data-cy="{{ c[2] }}"{% unless described %} aria-hidden="true"{% endunless %}>
       <picture>
-        <source media="(max-width: 768px)" srcset="{{ rd_m_url }}">
+        <source media="(max-width: 767px)" srcset="{{ blank_src }}">
         <img class="x-rd" src="{{ rd_url }}" width="{{ rd_w }}" height="{{ rd_h }}" alt="{% if described %}{{ alt | escape }}{% endif %}" style="width:{{ width }}px;height:{{ height }}px">
       </picture>
       <img class="x-kd" data-key="{{ key }}" src="{{ dim_url }}" width="{{ key_w }}" height="{{ key_h }}" alt="" style="{{ key_style }}">

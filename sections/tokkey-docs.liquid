@@ -1,7 +1,7 @@
 {% comment %}
   Section contract.
   Tokkey Docs page, ported from the prototype blog.html: the "What's new at Tokkey." heading, the featured
-  TokenFlow MoE article card (links to the article page) and the Docs Quickstart band. The quickstart
+  TokenFlow MoE article card (links to the article page when article_url is set; currently disabled) and the Docs Quickstart band. The quickstart
   buttons and header pill link to the merchant-set Quickstart link and hide when it is blank.
   @example
   <!-- templates/page.docs.json renders this section with "layout": "tokkey"; assign the "docs" template
@@ -9,8 +9,10 @@
 {% endcomment %}
 
 {%- liquid
-  # The featured article lives on its own page (templates/page.running-large-moe-models-faster-on-mac.json)
-  assign article_url = '/pages/running-large-moe-models-faster-on-mac'
+  # The featured article lives on its own page (templates/page.running-large-moe-models-faster-on-mac.json).
+  # Link disabled for now; swap the two assigns to make the card clickable again
+  # assign article_url = '/pages/running-large-moe-models-faster-on-mac'
+  assign article_url = ''
   assign quickstart_url = section.settings.quickstart_url
 -%}
 
@@ -26,7 +28,8 @@
       {%- endif -%}
     </header>
 
-    <a class="dc-feat" href="{{ article_url }}">
+    {%- comment -%} The card is a plain block while article_url is unset {%- endcomment -%}
+    {%- if article_url != blank -%}<a class="dc-feat" href="{{ article_url }}">{%- else -%}<div class="dc-feat">{%- endif -%}
       <div class="dc-feat__img">
         <img src="{{ 'tk-docs-moe-cover.jpg' | asset_url }}" width="1024" height="1024" alt="Tokkey plugged into the front port of a Mac mini on a desk" fetchpriority="high">
       </div>
@@ -35,9 +38,9 @@
         <h2>Running large MoE models faster on Mac</h2>
         <p>How TokenFlow turns a fixed memory ceiling into usable capacity, so the same Mac runs bigger models at full speed.</p>
         <div class="dc-feat__meta">Tokkey Engineering · 8 min read</div>
-        <span class="dc-feat__rd">Read the article</span>
+        {%- if article_url != blank -%}<span class="dc-feat__rd">Read the article</span>{%- endif -%}
       </div>
-    </a>
+    {%- if article_url != blank -%}</a>{%- else -%}</div>{%- endif -%}
 
     {% comment %} <section class="dc-qs" aria-labelledby="dc-qs-h">
       <div class="dc-qs__txt">
