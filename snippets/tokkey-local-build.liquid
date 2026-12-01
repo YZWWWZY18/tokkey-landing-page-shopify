@@ -1,0 +1,944 @@
+{% doc %}
+  Renders the "One prompt. A whole game." case: a workbench window where the local 125B-class model takes a
+  one-line prompt, streams the real source of the "Lantern Rise" game (assets/tokkey-lantern-rise.js) with
+  live line and token counters, then hands over a playable build in the right pane. Below it, a
+  cloud-vs-local comparison. Sits between the "Bigger models" section and the features section.
+  Behaviour lives in assets/tokkey-local-build.js.
+
+  @example
+  {% render 'tokkey-local-build' %}
+{% enddoc %}
+
+{%- comment -%}
+  The game runs in an iframe so its window-sized canvas, key handling and storage stay isolated from the page.
+  Arrow and space keys are kept inside the frame; Escape is forwarded so it closes full screen.
+{%- endcomment -%}
+{%- capture lb_game_doc -%}
+  <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>html,body{margin:0;height:100%;overflow:hidden;background:#120f1f}canvas{display:block;width:100%;height:100%;touch-action:none}</style></head>
+  <body><canvas id="c"></canvas>
+  <script>addEventListener('keydown',function(e){if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].indexOf(e.code)>-1)e.preventDefault();if(e.key==='Escape')parent.document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))});</script>
+  <script src="{{ 'tokkey-lantern-rise.js' | asset_url }}" defer></script></body></html>
+{%- endcapture -%}
+
+<section class="lb-sec" id="lbsec" aria-labelledby="lb-title">
+  <tokkey-local-build class="lb-c" data-src="{{ 'tokkey-lantern-rise.js' | asset_url }}" data-game="{{ lb_game_doc | escape }}">
+    <div class="lb-aura" aria-hidden="true"></div>
+
+    <header class="lb-head">
+      <p class="lb-eye"><i></i>CASE 01 · CREATE &amp; BUILD</p>
+      <h2 class="lb-h" id="lb-title" data-tk-words><span>One</span> <span>prompt.</span> <b>A</b> <b>whole</b> <b>game.</b><br><span>Written</span> <span>offline</span> <span>by</span> <span>a</span> <b class="lb-grad">125B</b> <span>model</span><i>.</i></h2>
+      <p class="lb-sub">The kind of build you'd hand to Claude in the cloud. Here it runs on Tokkey, on a 48GB Mac, with Wi-Fi switched off.</p>
+    </header>
+
+    <dl class="lb-stats">
+      <div data-tk-reveal><dt>Lines of code</dt><dd><span data-tk-count="1546" data-tk-dur="2200">0</span></dd></div>
+      <div data-tk-reveal><dt>Tokens generated</dt><dd>≈<span data-tk-count="12" data-tk-dur="1800">0</span>K</dd></div>
+      <div data-tk-reveal><dt>Cloud calls</dt><dd class="lb-g">0</dd></div>
+      <div data-tk-reveal><dt>Token cost</dt><dd class="lb-g">$0.00</dd></div>
+    </dl>
+
+    <div class="lb-win" data-tk-reveal data-state="idle">
+      <div class="lb-bar">
+        <span class="lb-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="lb-title">Tokkey Agent</span>
+        <span class="lb-chips">
+          <span class="lb-chip lb-chip--model"><i class="lb-live"></i>Qwen3.5-122B-A10B · on this Mac</span>
+          <span class="lb-chip lb-chip--off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Wi-Fi off</span>
+        </span>
+      </div>
+
+      <div class="lb-body">
+        <div class="lb-agent">
+          <div class="lb-msg">
+            <span class="lb-who">You</span>
+            <p class="lb-prompt" data-text="Build a cozy arcade game in one HTML file: a paper lantern rising through the night. Catch fireflies for fuel, dodge crows and branches, add sound, a tutorial and touch controls."><span class="lb-typed"></span><span class="lb-caret" aria-hidden="true"></span></p>
+          </div>
+
+          <ol class="lb-steps" aria-label="Build steps">
+            <li data-at="0.04"><i></i>Plan the game loop and state machine</li>
+            <li data-at="0.22"><i></i>Physics, collisions and difficulty curve</li>
+            <li data-at="0.42"><i></i>Web Audio synth: pickups, hits, game over</li>
+            <li data-at="0.62"><i></i>Guided tutorial for the first run</li>
+            <li data-at="0.82"><i></i>Keyboard, mouse and touch input</li>
+          </ol>
+
+          <div class="lb-code" aria-hidden="true">
+            <div class="lb-code-head">
+              <span>lantern-rise.html</span>
+              <span class="lb-meter"><b class="lb-lines">0</b> lines · <b class="lb-tokens">0</b> tokens</span>
+            </div>
+            <pre class="lb-pre"><code></code></pre>
+            <div class="lb-prog"><i></i></div>
+          </div>
+        </div>
+
+        <div class="lb-play">
+          <div class="lb-blueprint" aria-hidden="true">
+            <div class="lb-bp-grid"></div>
+            <div class="lb-bp-label"><span class="lb-spin"></span><span class="lb-bp-text">Waiting for prompt</span></div>
+          </div>
+          <div class="lb-game-wrap">
+            <button class="lb-game-close" type="button" aria-label="Exit full screen" data-lb-close>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="lb-play-bar">
+            <span class="lb-ready"><i></i>Playable build · runs right here</span>
+            <span class="lb-actions">
+              <button class="lb-btn" type="button" data-lb-replay>↻ Watch it build</button>
+              <button class="lb-btn lb-btn--main" type="button" data-lb-full>Play full screen ↗</button>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lb-vs" role="table" aria-label="Frontier cloud model compared with Tokkey">
+      <div class="lb-vs-row lb-vs-head" role="row">
+        <span role="columnheader"></span>
+        <span role="columnheader">Frontier cloud model<small>Claude-class</small></span>
+        <span role="columnheader" class="lb-vs-tk">Tokkey · local 125B<small>on your Mac</small></span>
+      </div>
+      <div class="lb-vs-row" role="row" data-tk-reveal><span role="rowheader">Complete, playable game from one prompt</span><span role="cell" class="lb-yes">Yes</span><span role="cell" class="lb-yes">Yes</span></div>
+      <div class="lb-vs-row" role="row" data-tk-reveal><span role="rowheader">1,500+ lines in a single file, no libraries</span><span role="cell" class="lb-yes">Yes</span><span role="cell" class="lb-yes">Yes</span></div>
+      <div class="lb-vs-row" role="row" data-tk-reveal><span role="rowheader">Works with Wi-Fi off</span><span role="cell" class="lb-no">No</span><span role="cell" class="lb-yes">Yes</span></div>
+      <div class="lb-vs-row" role="row" data-tk-reveal><span role="rowheader">Your prompt and code leave your Mac</span><span role="cell" class="lb-no">Every request</span><span role="cell" class="lb-yes">Never</span></div>
+      <div class="lb-vs-row" role="row" data-tk-reveal><span role="rowheader">Cost of each build</span><span role="cell" class="lb-meh">Metered per token</span><span role="cell" class="lb-yes lb-big">$0</span></div>
+    </div>
+  </tokkey-local-build>
+</section>
+
+<script src="{{ 'tokkey-local-build.js' | asset_url }}" defer></script>
+
+{% stylesheet %}
+  /* "One prompt. A whole game.": 125B local build case */
+  .lb-sec {
+    --lb-g: #4abe18;
+    --lb-mono: 'Geist Mono', 'Commit Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    position: relative;
+    overflow: clip;
+    padding-block: 128px 120px;
+    background: #000;
+    color: #f2f2f2;
+    line-height: normal;
+  }
+
+  .lb-c {
+    position: relative;
+    display: block;
+    width: min(81.354vw, 1562px);
+    margin: 0 auto;
+    font-family: Geist, Inter, -apple-system, sans-serif;
+  }
+
+  /* Warm lantern light and green Tokkey light behind the workbench */
+  .lb-aura {
+    position: absolute;
+    inset: 280px -18% auto;
+    height: 900px;
+    background:
+      radial-gradient(40% 45% at 72% 45%, rgb(242 166 90 / 0.16), transparent 70%),
+      radial-gradient(35% 40% at 22% 60%, rgb(74 190 24 / 0.12), transparent 70%);
+    filter: blur(20px);
+    pointer-events: none;
+  }
+
+  .lb-head {
+    position: relative;
+    max-width: 1100px;
+  }
+
+  .lb-eye {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 28px;
+    font: 500 13px/1 var(--lb-mono);
+    letter-spacing: 0.14em;
+    color: #8a8a8a;
+  }
+
+  .lb-eye i {
+    width: 28px;
+    height: 1px;
+    background: #555;
+  }
+
+  .lb-h {
+    margin: 0;
+    font: 300 clamp(34px, 3.26vw, 62.638px)/1.14 Geist, Inter, sans-serif;
+    letter-spacing: -0.03em;
+    color: #808080;
+  }
+
+  .lb-h b {
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .lb-h i {
+    font-style: normal;
+    color: var(--lb-g);
+  }
+
+  /* Gradient text sits on the word itself once the motion layer has split it into masked words */
+  .lb-grad:not(:has(.tk-wi)),
+  .lb-h .lb-grad .tk-wi {
+    background: linear-gradient(100deg, #fff 10%, #ffd27a 45%, #f2a65a 60%, #9cf27a 95%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: lb-sheen 6s ease-in-out infinite alternate;
+  }
+
+  @keyframes lb-sheen {
+    to {
+      background-position: 100% 0;
+    }
+  }
+
+  .lb-sub {
+    max-width: 640px;
+    margin: 28px 0 0;
+    font-size: 18px;
+    line-height: 1.55;
+    color: #9a9a9a;
+  }
+
+  /* Stat strip */
+  .lb-stats {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    margin: 56px 0 0;
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 20px;
+    overflow: hidden;
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .lb-stats > div {
+    padding: 26px 28px;
+    background: #070707;
+  }
+
+  .lb-stats dt {
+    font: 500 12px/1 var(--lb-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #777;
+  }
+
+  .lb-stats dd {
+    margin: 14px 0 0;
+    font: 600 clamp(32px, 2.9vw, 52px)/1 Geist, Inter, sans-serif;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+  }
+
+  .lb-stats .lb-g {
+    color: var(--lb-g);
+    text-shadow: 0 0 28px rgb(74 190 24 / 0.45);
+  }
+  /* Workbench window; a light runs around its border while the model is writing */
+  .lb-win {
+    --lb-spin: 0deg;
+    position: relative;
+    margin-top: 28px;
+    border-radius: 24px;
+    padding: 1px;
+    background: rgb(255 255 255 / 0.1);
+    box-shadow: 0 40px 120px -40px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.02);
+    isolation: isolate;
+  }
+
+  .lb-win::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: conic-gradient(from var(--lb-spin), transparent 0 70%, #f2a65a 80%, #4abe18 90%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  .lb-win[data-state='building']::before,
+  .lb-win[data-state='typing']::before {
+    opacity: 1;
+    animation: lb-orbit 2.4s linear infinite;
+  }
+
+  .lb-win[data-state='done'] {
+    background: rgb(74 190 24 / 0.35);
+    box-shadow: 0 40px 120px -40px rgb(0 0 0 / 0.9), 0 0 80px -20px rgb(74 190 24 / 0.35);
+    transition: background 0.8s ease, box-shadow 0.8s ease;
+  }
+
+  @property --lb-spin {
+    syntax: '<angle>';
+    inherits: true;
+    initial-value: 0deg;
+  }
+
+  @keyframes lb-orbit {
+    to {
+      --lb-spin: 360deg;
+    }
+  }
+
+  .lb-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 52px;
+    padding: 0 18px;
+    border-radius: 23px 23px 0 0;
+    background: #111113;
+    border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  }
+
+  .lb-dots {
+    display: flex;
+    gap: 7px;
+  }
+
+  .lb-dots i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #3a3a3e;
+  }
+
+  .lb-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: #bbb;
+  }
+
+  .lb-chips {
+    display: flex;
+    gap: 8px;
+    margin-inline-start: auto;
+    min-width: 0;
+  }
+
+  .lb-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+    padding: 0 12px;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 99px;
+    font: 500 12px/1 var(--lb-mono);
+    color: #cfcfcf;
+    white-space: nowrap;
+  }
+
+  .lb-chip svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .lb-chip--off {
+    color: #ffb4a8;
+    border-color: rgb(255 120 100 / 0.25);
+  }
+
+  .lb-live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--lb-g);
+    box-shadow: 0 0 0 0 rgb(74 190 24 / 0.6);
+    animation: lb-pulse 1.6s ease-out infinite;
+  }
+
+  @keyframes lb-pulse {
+    to {
+      box-shadow: 0 0 0 8px rgb(74 190 24 / 0);
+    }
+  }
+
+  .lb-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    min-height: 640px;
+    border-radius: 0 0 23px 23px;
+    overflow: hidden;
+    background: #0a0a0b;
+  }
+
+  .lb-agent {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+    padding: 26px;
+    border-inline-end: 1px solid rgb(255 255 255 / 0.06);
+  }
+
+  .lb-msg {
+    padding: 16px 18px;
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #17171a, #121214);
+  }
+
+  .lb-who {
+    font: 500 11px/1 var(--lb-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #777;
+  }
+
+  .lb-prompt {
+    min-height: 3.1em;
+    margin: 10px 0 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #eee;
+  }
+
+  .lb-caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    margin-inline-start: 2px;
+    vertical-align: -0.15em;
+    background: var(--lb-g);
+    animation: lb-blink 1s steps(1) infinite;
+  }
+
+  .lb-win:not([data-state='typing']) .lb-caret {
+    opacity: 0;
+    animation: none;
+  }
+
+  @keyframes lb-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  /* Build steps: pending → working (spinner) → done (green check) */
+  .lb-steps {
+    display: grid;
+    gap: 9px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    color: #5f5f64;
+  }
+
+  .lb-steps li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: color 0.3s ease;
+  }
+
+  .lb-steps li i {
+    position: relative;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid #333;
+    border-radius: 50%;
+    transition: border-color 0.3s ease, background-color 0.3s ease;
+  }
+
+  .lb-steps li.on {
+    color: #eaeaea;
+  }
+
+  .lb-steps li.on i {
+    border-color: #444;
+    border-top-color: #ffd27a;
+    animation: lb-rot 0.7s linear infinite;
+  }
+
+  .lb-steps li.done {
+    color: #a9a9ad;
+  }
+
+  .lb-steps li.done i {
+    border-color: var(--lb-g);
+    background: var(--lb-g);
+  }
+
+  .lb-steps li.done i::after {
+    content: '';
+    position: absolute;
+    left: 4.5px;
+    top: 1.5px;
+    width: 4px;
+    height: 8px;
+    border: solid #04130a;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+  }
+
+  @keyframes lb-rot {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  /* Streaming source */
+  .lb-code {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 300px;
+    border: 1px solid rgb(255 255 255 / 0.07);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #060607;
+  }
+
+  .lb-code-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid rgb(255 255 255 / 0.06);
+    font: 500 12px/1.2 var(--lb-mono);
+    color: #6d6d72;
+  }
+
+  .lb-meter b {
+    font-weight: 500;
+    color: #e6e6e6;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lb-pre {
+    flex: 1 1 0;
+    min-height: 0;
+    margin: 0;
+    padding: 12px 14px;
+    overflow: hidden;
+    font: 12px/1.62 var(--lb-mono);
+    color: #c9ccd6;
+    white-space: pre;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%);
+    mask-image: linear-gradient(180deg, transparent, #000 22%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .lb-pre code {
+    font: inherit;
+  }
+
+  .lb-ln {
+    display: inline-block;
+    width: 3.2em;
+    color: #3d3d43;
+    user-select: none;
+  }
+
+  .lb-pre i {
+    font-style: normal;
+  }
+
+  .lb-kw { color: #c792ea; }
+  .lb-st { color: #ffd27a; }
+  .lb-nu { color: #f2a65a; }
+  .lb-cm { color: #5c6370; }
+
+  .lb-prog {
+    height: 2px;
+    background: rgb(255 255 255 / 0.05);
+  }
+
+  .lb-prog i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #f2a65a, var(--lb-g));
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  /* Playable pane: blueprint while building, the game once done */
+  .lb-play {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #120f1f;
+  }
+
+  .lb-blueprint,
+  .lb-game-wrap {
+    position: absolute;
+    inset: 0 0 64px;
+  }
+
+  .lb-blueprint {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(70% 60% at 50% 40%, #241b3a, #0d0b16);
+    transition: opacity 0.8s ease 0.3s;
+  }
+
+  .lb-bp-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: 32px 32px;
+    -webkit-mask-image: radial-gradient(closest-side, #000, transparent);
+    mask-image: radial-gradient(closest-side, #000, transparent);
+    animation: lb-drift 12s linear infinite;
+  }
+
+  @keyframes lb-drift {
+    to {
+      background-position: 0 320px;
+    }
+  }
+
+  .lb-bp-label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 99px;
+    background: rgb(10 8 18 / 0.7);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    font: 500 13px/1 var(--lb-mono);
+    color: #fbe8c8;
+  }
+
+  .lb-spin {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgb(251 232 200 / 0.2);
+    border-top-color: #ffd27a;
+    border-radius: 50%;
+    animation: lb-rot 0.8s linear infinite;
+  }
+
+  .lb-win[data-state='idle'] .lb-spin {
+    animation: none;
+  }
+
+  .lb-win[data-state='done'] .lb-blueprint {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .lb-game {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #120f1f;
+    animation: lb-boot 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes lb-boot {
+    from {
+      opacity: 0;
+      scale: 0.96;
+      filter: brightness(2.2) blur(6px);
+    }
+  }
+  .lb-play-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 64px;
+    margin-top: auto;
+    padding: 0 16px;
+    border-top: 1px solid rgb(255 255 255 / 0.06);
+    background: #0b0a10;
+  }
+
+  .lb-ready {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 500 12px/1.2 var(--lb-mono);
+    color: #6d6d72;
+    transition: color 0.4s ease;
+  }
+
+  .lb-ready i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #444;
+  }
+
+  .lb-win[data-state='done'] .lb-ready {
+    color: #cfe9c2;
+  }
+
+  .lb-win[data-state='done'] .lb-ready i {
+    background: var(--lb-g);
+    animation: lb-pulse 1.6s ease-out infinite;
+  }
+
+  .lb-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .lb-btn {
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 99px;
+    background: transparent;
+    font: 500 13px/1 Geist, Inter, sans-serif;
+    color: #ddd;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .lb-btn:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .lb-btn--main {
+    border-color: transparent;
+    background: linear-gradient(180deg, #82ea57, #49bd18);
+    color: #fff;
+  }
+
+  .lb-btn--main:hover {
+    background: linear-gradient(180deg, #92f267, #52c920);
+  }
+
+  .lb-btn:focus-visible,
+  .lb-game-close:focus-visible {
+    outline: 2px solid var(--lb-g);
+    outline-offset: 2px;
+  }
+
+  .lb-game-close {
+    display: none;
+  }
+
+  /* Full screen: the wrapper covers the viewport (also where the Fullscreen API is missing, e.g. iPhone) */
+  .lb-game-wrap.is-full {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    height: 100dvh;
+    background: #120f1f;
+  }
+
+  .lb-game-wrap.is-full .lb-game-close {
+    position: absolute;
+    inset-block-start: calc(68px + env(safe-area-inset-top));
+    inset-inline-end: 16px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 50%;
+    background: rgb(13 16 22 / 0.7);
+    color: #fbe8c8;
+    cursor: pointer;
+  }
+
+  .lb-game-close svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  html:has(.lb-game-wrap.is-full) {
+    overflow: hidden;
+  }
+
+  /* Cloud vs local */
+  .lb-vs {
+    margin-top: 72px;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .lb-vs-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    padding: 20px 4px;
+    border-bottom: 1px solid rgb(255 255 255 / 0.07);
+    font-size: 17px;
+    color: #a6a6aa;
+  }
+
+  .lb-vs-head {
+    padding-block: 26px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .lb-vs-head small {
+    display: block;
+    margin-top: 6px;
+    font: 500 11px/1 var(--lb-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #666;
+  }
+
+  .lb-vs-tk {
+    color: var(--lb-g);
+  }
+
+  .lb-vs-row [role='rowheader'] {
+    color: #e6e6e6;
+  }
+
+  .lb-yes,
+  .lb-no,
+  .lb-meh {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .lb-yes::before,
+  .lb-no::before {
+    content: '';
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: center / 12px no-repeat;
+  }
+
+  .lb-yes::before {
+    background-color: rgb(74 190 24 / 0.16);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.4 2.3 4.6-5' fill='none' stroke='%234abe18' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  .lb-no::before {
+    background-color: rgb(255 120 100 / 0.12);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.5 3.5l5 5M8.5 3.5l-5 5' stroke='%23ff8a78' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+
+  .lb-vs-row > .lb-yes:last-child {
+    color: #fff;
+  }
+
+  .lb-big {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--lb-g) !important;
+  }
+
+  @media (max-width: 1023px) {
+    .lb-sec {
+      padding-block: 80px 72px;
+    }
+
+    .lb-c {
+      width: auto;
+      padding: 0 16px;
+    }
+
+    .lb-sub {
+      font-size: 16px;
+    }
+
+    .lb-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 36px;
+    }
+
+    .lb-stats > div {
+      padding: 18px;
+    }
+
+    .lb-chip--model {
+      display: none;
+    }
+
+    .lb-body {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .lb-agent {
+      padding: 16px;
+      border-inline-end: 0;
+      border-bottom: 1px solid rgb(255 255 255 / 0.06);
+    }
+
+    .lb-code {
+      min-height: 240px;
+    }
+
+    .lb-pre {
+      font-size: 11px;
+    }
+
+    .lb-play {
+      aspect-ratio: 4 / 5.6;
+    }
+
+    .lb-play-bar {
+      padding: 0 12px;
+    }
+
+    .lb-ready {
+      display: none;
+    }
+
+    .lb-actions {
+      width: 100%;
+    }
+
+    .lb-btn {
+      flex: 1;
+    }
+
+    .lb-vs {
+      margin-top: 48px;
+    }
+
+    .lb-vs-row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px 16px;
+      font-size: 14px;
+    }
+
+    .lb-vs-row > :first-child {
+      grid-column: 1 / -1;
+    }
+
+    .lb-vs-head > :first-child {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lb-grad:not(:has(.tk-wi)),
+    .lb-h .lb-grad .tk-wi,
+    .lb-bp-grid,
+    .lb-live {
+      animation: none;
+    }
+  }
+{% endstylesheet %}
