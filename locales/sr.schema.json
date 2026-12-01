@@ -215,7 +215,7 @@
     "work_quickly_to_ship": "<p>Radićemo brzo da bismo poslali vašu porudžbinu što je pre moguće. Kada porudžbina bude poslata, dobićete imejl sa daljim informacijama. Vreme isporuke se razlikuje u zavisnosti od vaše lokacije.</p>"
   },
   "info": {
-    "tokkey_quickstart_url": "Used by the quickstart buttons and the header pill. Leave blank to hide them.",
+    "tokkey_quickstart_url": "Used by the quickstart buttons, the header pill and the Docs links. Leave blank to use the Docs page.",
     "actions_display_style": "Ikonice se uvek koriste na mobilnom uređaju",
     "applies_on_image_only": "Primenjuje se samo na slike",
     "aspect_ratio_adjusted": "Prilagođeno u nekim rasporedima",
@@ -252,6 +252,7 @@
     "tokkey_about": "Tokkey about page",
     "tokkey_faq": "Tokkey FAQ page",
     "tokkey_docs": "Tokkey docs page",
+    "tokkey_blog": "Tokkey blog page",
     "tokkey_post_moe": "Tokkey MoE article page",
     "column": "Kolona",
     "product_title": "Naziv proizvoda",

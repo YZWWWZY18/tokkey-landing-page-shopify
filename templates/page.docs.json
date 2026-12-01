@@ -3,9 +3,7 @@
   "sections": {
     "tokkey_docs": {
       "type": "tokkey-docs",
-      "settings": {
-        "quickstart_url": ""
-      }
+      "settings": {}
     }
   },
   "order": [

@@ -1,0 +1,438 @@
+{% comment %}
+  Section contract.
+  Tokkey Blog page, ported from the prototype blog.html: the shared intro (snippets/tokkey-docs-intro) with the
+  featured article card and Docs Quickstart band, then the blog body: a sticky Blog/Docs side nav (a drawer
+  dialog on phones), the "Latest posts" list with category filter chips and "Load more", and the newsletter
+  form (a Shopify customer form tagged "newsletter"). The side nav and drawer come from snippets/tokkey-docs-nav;
+  filtering is driven by assets/tokkey-blog.js, without which every post is listed. Quickstart and Docs links use the merchant-set
+  Quickstart link, falling back to the Docs page (/pages/docs) when it is blank; Quickstart links add #quickstart.
+  @example
+  <!-- templates/page.blog.json renders this section with "layout": "tokkey"; assign the "blog" template
+       to the /pages/blog page in Shopify Admin (add a /blog → /pages/blog URL redirect for the short path) -->
+{% endcomment %}
+
+{%- liquid
+  # The featured article lives on its own page (templates/page.running-large-moe-models-faster-on-mac.json).
+  # Link disabled for now; swap the two assigns to make the card and its post clickable
+  # assign article_url = '/pages/running-large-moe-models-faster-on-mac'
+  assign article_url = ''
+  # Docs page: the merchant-set link, else /pages/docs. Quickstart links always show and jump to its #quickstart heading
+  assign docs_url = section.settings.quickstart_url | default: '/pages/docs'
+  assign quickstart_url = docs_url | append: '#quickstart'
+  assign blog_url = '/pages/blog'
+  assign drawer_id = 'tk-blog-drawer-' | append: section.id
+
+  # Posts as "category|image|tag|title"; the engineering post is the featured article, the rest are coming soon
+  assign posts = 'announcements|tk-blog-beta.jpg|Announcements|Tokkey beta: what’s in it and how to join;;benchmarks|tk-blog-bench.jpg|Benchmarks|Tokens per second on M-series Macs, measured;;engineering|tk-blog-eng.jpg|Engineering|Running large MoE models faster on Mac;;stories|tk-blog-stories.jpg|Stories|How early testers use Tokkey every day' | split: ';;'
+  assign categories = 'all|All;;announcements|Announcements;;engineering|Engineering;;benchmarks|Benchmarks;;stories|Stories' | split: ';;'
+-%}
+
+{% render 'tokkey-mono-font' %}
+{% render 'tokkey-docs-styles' %}
+{% render 'tokkey-topnav', theme: 'light' %}
+
+<div class="dc-page">
+  <main class="dc-wrap">
+    {% render 'tokkey-docs-intro', article_url: article_url, quickstart_url: quickstart_url, docs_url: docs_url, show_quickstart: true %}
+
+    <tokkey-blog class="bl-body">
+      {% render 'tokkey-docs-nav', blog_url: blog_url, docs_url: docs_url, current: 'all' %}
+
+      <section class="bl-main" aria-labelledby="bl-latest-h-{{ section.id }}">
+        <div class="bl-switch" role="group" aria-label="Section">
+          <span class="bl-switch__on" aria-current="page">Blog</span>
+          <button type="button" commandfor="{{ drawer_id }}" command="show-modal">Docs</button>
+        </div>
+
+        <div class="bl-list-h">
+          <h2 class="bl-h2" id="bl-latest-h-{{ section.id }}">Latest posts</h2>
+          <div class="bl-chips" role="group" aria-label="Filter posts">
+            {%- for category in categories -%}
+              {%- assign c = category | split: '|' -%}
+              <button type="button" class="bl-chip" data-category="{{ c[0] }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ c[1] }}</button>
+            {%- endfor -%}
+          </div>
+        </div>
+
+        <div class="bl-posts">
+          {%- for post in posts -%}
+            {%- liquid
+              assign p = post | split: '|'
+              assign live = false
+              if p[0] == 'engineering' and article_url != blank
+                assign live = true
+              endif
+            -%}
+            {%- if live -%}<a class="bl-post" href="{{ article_url }}" data-category="{{ p[0] }}">{%- else -%}<div class="bl-post bl-post--soon" data-category="{{ p[0] }}">{%- endif -%}
+              <div class="bl-post__img">
+                <img src="{{ p[1] | asset_url }}" alt="" width="1280" height="715" loading="lazy">
+              </div>
+              <div class="bl-post__meta">
+                <span class="bl-label">{% if live %}8 min read{% else %}Coming soon{% endif %}</span>
+                <span class="bl-tag">{{ p[2] }}</span>
+              </div>
+              <h3>{{ p[3] }}</h3>
+            {%- if live -%}</a>{%- else -%}</div>{%- endif -%}
+          {%- endfor -%}
+          <p class="bl-empty" hidden>No posts here yet.</p>
+        </div>
+
+        {% comment %} <div class="bl-nl">
+          <div>
+            <h3>Get new posts and release notes by email.</h3>
+            <p>About twice a month. Unsubscribe anytime.</p>
+          </div>
+          {%- form 'customer', id: 'bl-newsletter', class: 'bl-nl__form' -%}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <input type="email" name="contact[email]" placeholder="you@example.com" aria-label="Email" autocomplete="email" required>
+            <button type="submit" class="bl-btn bl-btn--white">Subscribe</button>
+            {%- if form.posted_successfully? -%}
+              <p class="bl-nl__msg" role="status">Thanks for subscribing.</p>
+            {%- elsif form.errors -%}
+              <p class="bl-nl__msg" role="alert">{{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}</p>
+            {%- endif -%}
+          {%- endform -%}
+        </div> {% endcomment %}
+
+        <div class="bl-more" hidden>
+          <button type="button" class="bl-btn bl-btn--ghost" data-more>Load more posts</button>
+        </div>
+      </section>
+
+      {% render 'tokkey-docs-nav', blog_url: blog_url, docs_url: docs_url, current: 'all', drawer_id: drawer_id %}
+    </tokkey-blog>
+  </main>
+  {%- comment -%} The shared footer is white-on-transparent, so it sits on a black band below the light page {%- endcomment -%}
+  <div class="dc-footer">{% render 'tokkey-footer' %}</div>
+</div>
+
+<script src="{{ 'tokkey-blog.js' | asset_url }}" defer></script>
+
+{% stylesheet %}
+  /* Blog body (prototype blog.html): side nav + post list, below the shared docs intro */
+  .bl-body {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 64px;
+    margin-top: 96px;
+  }
+
+  .bl-main {
+    min-width: 0;
+  }
+
+  /* Blog/Docs switch: phones only */
+  .bl-switch {
+    display: none;
+  }
+
+  .bl-list-h {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .bl-h2 {
+    margin: 0;
+    font-size: clamp(32px, 3vw, 56px);
+    font-weight: 600;
+    line-height: 1.08;
+  }
+
+  .bl-chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .bl-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bl-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 16px;
+    border: 1px solid var(--dc-hair);
+    border-radius: 16px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .bl-chip[aria-pressed="true"] {
+    border-color: var(--dc-ink);
+    background: var(--dc-ink);
+    color: #fff;
+  }
+
+  /* Post grid */
+  .bl-posts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px 24px;
+    margin-top: 32px;
+  }
+
+  .bl-post {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .bl-post[hidden] {
+    display: none;
+  }
+
+  .bl-post__img {
+    overflow: hidden;
+    aspect-ratio: 640 / 357;
+    border-radius: 16px;
+    background: #111;
+  }
+
+  .bl-post__img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .4s;
+  }
+
+  .bl-post:hover .bl-post__img img {
+    transform: scale(1.02);
+  }
+
+  .bl-post__meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bl-label {
+    color: var(--dc-mu);
+    font: 400 12px/16px var(--dc-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .bl-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 12px;
+    background: var(--dc-fog);
+    font: 400 11px var(--dc-mono);
+  }
+
+  .bl-post h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 28px;
+    letter-spacing: -.02em;
+  }
+
+  .bl-post--soon .bl-post__img img {
+    opacity: .55;
+  }
+
+  .bl-post--soon h3 {
+    color: var(--dc-mu);
+  }
+
+  .bl-empty {
+    color: var(--dc-gr);
+  }
+
+  /* Buttons */
+  .bl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    padding: 0 24px;
+    border: 1px solid var(--dc-ink);
+    border-radius: 24px;
+    background: var(--dc-ink);
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .bl-btn:hover {
+    opacity: .88;
+  }
+
+  .bl-btn--white {
+    border-color: #fff;
+    background: #fff;
+    color: #000;
+  }
+
+  .bl-btn--ghost {
+    border-color: var(--dc-hair);
+    background: transparent;
+    color: var(--dc-ink);
+  }
+
+  .bl-more {
+    display: flex;
+    justify-content: center;
+    margin-top: 32px;
+  }
+
+  .bl-more[hidden] {
+    display: none;
+  }
+
+  /* Newsletter band */
+  .bl-nl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-top: 64px;
+    padding: 32px;
+    border-radius: 24px;
+    background: var(--dc-ink);
+    color: #fff;
+  }
+
+  .bl-nl h3 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 32px;
+  }
+
+  .bl-nl p {
+    margin: 0;
+    color: var(--dc-d-mu);
+    font-size: 14px;
+  }
+
+  .bl-nl__form {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 260px;
+    max-width: 480px;
+  }
+
+  .bl-nl__form input[type="email"] {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--dc-d-card);
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+  }
+
+  .bl-nl__msg {
+    flex-basis: 100%;
+  }
+
+  @media (max-width: 860px) {
+    .bl-body {
+      grid-template-columns: 1fr;
+      gap: 0;
+      margin-top: 24px;
+    }
+
+    .bl-switch {
+      display: flex;
+      margin: 24px 0;
+      padding: 4px;
+      border-radius: 20px;
+      background: var(--dc-fog);
+    }
+
+    .bl-switch > * {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      border: 0;
+      border-radius: 16px;
+      background: none;
+      color: var(--dc-gr);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .bl-switch .bl-switch__on {
+      background: #fff;
+      color: var(--dc-ink);
+      font-weight: 600;
+    }
+
+    .bl-h2 {
+      font-size: 32px;
+      line-height: 40px;
+    }
+
+    .bl-chips {
+      width: calc(100% + 32px);
+      margin: 0 -16px;
+      padding: 0 16px;
+    }
+
+    .bl-posts {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      margin-top: 24px;
+    }
+
+    .bl-post__img {
+      aspect-ratio: 358 / 200;
+    }
+
+    .bl-post h3 {
+      line-height: 24px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bl-post__img img {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.tokkey_blog",
+  "tag": "section",
+  "class": "tokkey-blog-section",
+  "settings": [
+    {
+      "type": "url",
+      "id": "quickstart_url",
+      "label": "t:settings.tokkey_quickstart_url",
+      "info": "t:info.tokkey_quickstart_url"
+    }
+  ]
+}
+{% endschema %}

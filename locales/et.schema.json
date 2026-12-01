@@ -215,7 +215,7 @@
     "work_quickly_to_ship": "<p>Töötame kiiresti, et lähetada sinu tellimus esimesel võimalusel. Kui tellimus on teele pandud, saad e-kirja lisateabega. Tarneajad sõltuvad sinu asukohast.</p>"
   },
   "info": {
-    "tokkey_quickstart_url": "Used by the quickstart buttons and the header pill. Leave blank to hide them.",
+    "tokkey_quickstart_url": "Used by the quickstart buttons, the header pill and the Docs links. Leave blank to use the Docs page.",
     "actions_display_style": "Mobiilivaates kasutatakse alati ikoone",
     "applies_on_image_only": "Kehtib ainult piltidele",
     "aspect_ratio_adjusted": "Kohandatud osades paigutustes",
@@ -252,6 +252,7 @@
     "tokkey_about": "Tokkey about page",
     "tokkey_faq": "Tokkey FAQ page",
     "tokkey_docs": "Tokkey docs page",
+    "tokkey_blog": "Tokkey blog page",
     "tokkey_post_moe": "Tokkey MoE article page",
     "column": "Veerg",
     "product_title": "Toote pealkiri",

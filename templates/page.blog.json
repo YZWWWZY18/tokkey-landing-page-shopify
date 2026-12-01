@@ -1,0 +1,14 @@
+{
+  "layout": "tokkey",
+  "sections": {
+    "tokkey_blog": {
+      "type": "tokkey-blog",
+      "settings": {
+        "quickstart_url": ""
+      }
+    }
+  },
+  "order": [
+    "tokkey_blog"
+  ]
+}

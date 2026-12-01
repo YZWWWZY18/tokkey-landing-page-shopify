@@ -1,425 +1,688 @@
 {% comment %}
   Section contract.
-  Tokkey Docs page, ported from the prototype blog.html: the "What's new at Tokkey." heading, the featured
-  TokenFlow MoE article card (links to the article page when article_url is set; currently disabled) and the Docs Quickstart band. The quickstart
-  buttons and header pill link to the merchant-set Quickstart link and hide when it is blank.
+  Tokkey Docs page, ported from the prototype devdoc.html: the Quickstart doc in a three-column layout with the
+  shared Blog/Docs side nav (snippets/tokkey-docs-nav; a drawer opened from the sticky doc bar on phones), the
+  four numbered setup steps, "How Tokkey makes room", troubleshooting and an "On this page" rail with a
+  scrollspy. "Copy page as Markdown", the code Copy button, the rail scrollspy and the "Was this page
+  helpful?" reply are driven by assets/tokkey-docs.js.
   @example
   <!-- templates/page.docs.json renders this section with "layout": "tokkey"; assign the "docs" template
        to the /pages/docs page in Shopify Admin -->
 {% endcomment %}
 
 {%- liquid
-  # The featured article lives on its own page (templates/page.running-large-moe-models-faster-on-mac.json).
-  # Link disabled for now; swap the two assigns to make the card clickable again
+  assign blog_url = '/pages/blog'
+  assign docs_url = '/pages/docs'
+  assign drawer_id = 'tk-docs-drawer-' | append: section.id
+  # The MoE article page is not linked yet (as on the Blog page); until then the related item is plain text.
+  # Swap the two assigns to link the article
   # assign article_url = '/pages/running-large-moe-models-faster-on-mac'
   assign article_url = ''
-  assign quickstart_url = section.settings.quickstart_url
 -%}
 
 {% render 'tokkey-mono-font' %}
+{% render 'tokkey-docs-styles' %}
 {% render 'tokkey-topnav', theme: 'light' %}
 
-<div class="dc-page">
-  <main class="dc-wrap">
-    <header class="dc-top">
-      <h1 class="dc-h1">What’s new at Tokkey<span class="dc-dot">.</span></h1>
-      {%- if quickstart_url != blank -%}
-        <a class="dc-pill" href="{{ quickstart_url }}"><i aria-hidden="true"></i>New to Tokkey? Start the quickstart</a>
-      {%- endif -%}
-    </header>
+<div class="dc-page dk-page">
+  <div class="dc-wrap">
+    <tokkey-docs class="dk-body">
+      {% render 'tokkey-docs-nav', blog_url: blog_url, docs_url: docs_url, current: 'quickstart' %}
 
-    {%- comment -%} The card is a plain block while article_url is unset {%- endcomment -%}
-    {%- if article_url != blank -%}<a class="dc-feat" href="{{ article_url }}">{%- else -%}<div class="dc-feat">{%- endif -%}
-      <div class="dc-feat__img">
-        <img src="{{ 'tk-docs-moe-cover.jpg' | asset_url }}" width="1024" height="1024" alt="Tokkey plugged into the front port of a Mac mini on a desk" fetchpriority="high">
-      </div>
-      <div class="dc-feat__txt">
-        <span class="dc-feat__pill"><i aria-hidden="true"></i>Featured · Engineering</span>
-        <h2>Running large MoE models faster on Mac</h2>
-        <p>How TokenFlow turns a fixed memory ceiling into usable capacity, so the same Mac runs bigger models at full speed.</p>
-        <div class="dc-feat__meta">Tokkey Engineering · 8 min read</div>
-        {%- if article_url != blank -%}<span class="dc-feat__rd">Read the article</span>{%- endif -%}
-      </div>
-    {%- if article_url != blank -%}</a>{%- else -%}</div>{%- endif -%}
+      <main class="dk-doc">
+        <a class="dk-back" href="{{ blog_url }}">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Back to Docs
+        </a>
+        <button type="button" class="dk-docbar" commandfor="{{ drawer_id }}" command="show-modal">
+          <span>Get started&nbsp;&nbsp;/&nbsp;&nbsp;Quickstart</span><span aria-hidden="true">▾</span>
+        </button>
+        <nav class="dk-crumb" aria-label="Breadcrumb">
+          <a href="{{ blog_url }}">Docs</a><i aria-hidden="true"></i><span>Get started</span><i aria-hidden="true"></i><b aria-current="page">Quickstart</b>
+        </nav>
 
-    {% comment %} <section class="dc-qs" aria-labelledby="dc-qs-h">
-      <div class="dc-qs__txt">
-        <div class="dc-qs__label"><i aria-hidden="true"></i>DOCS · QUICKSTART</div>
-        <h2 id="dc-qs-h">Get Tokkey running <br>in about 5 minutes.</h2>
-        <p>Plug in, pick a model, run it on your Mac.</p>
-        {%- if quickstart_url != blank -%}
-          <div class="dc-qs__actions">
-            <a class="dc-qs__btn" href="{{ quickstart_url }}">Start the quickstart</a>
-            <a class="dc-qs__link" href="{{ quickstart_url }}">Browse all docs</a>
+        <span class="dk-tag">DOCS</span>
+        <h1 id="quickstart">Quickstart</h1>
+        <p class="dk-sub">Plug in Tokkey, pick a model and run it on your Mac. About five minutes.</p>
+        <div class="dk-meta">
+          <span class="dk-meta__item">5 min</span>
+          <span class="dk-meta__item">macOS</span>
+          <button type="button" class="dk-meta__item dk-meta__copy" data-copy-page>Copy page as Markdown</button>
+        </div>
+
+        <details class="dk-toc dk-toc--page">
+          <summary>On this page</summary>
+          <ol>
+            <li><a href="#install">Install the Tokkey app</a></li>
+            <li><a href="#plug">Plug in Tokkey</a></li>
+            <li><a href="#run">Run your first model</a></li>
+            <li><a href="#tools">Connect your tools</a></li>
+          </ol>
+        </details>
+
+        <section class="dk-step" data-n="1" id="install">
+          <h2>Install the Tokkey app</h2>
+          <p>Download the app for macOS and drag it to Applications. It lives in your menu bar.</p>
+          <a class="dk-btn" href="/products/tokkey-deposit-reservation">Reserve your spot</a>
+        </section>
+        <section class="dk-step" data-n="2" id="plug">
+          <h2>Plug in Tokkey</h2>
+          <p>Connect Tokkey to a USB-C port. The menu bar icon turns green when it is ready.</p>
+          <div class="dk-call"><i aria-hidden="true"></i><span>You should see: “Tokkey connected” in the menu bar.</span></div>
+        </section>
+        <section class="dk-step" data-n="3" id="run">
+          <h2>Run your first model</h2>
+          <p>Pick a model that fits your Mac in the Tokkey app, or run our suggestion from the terminal.</p>
+          <div class="dk-code">
+            <div class="dk-code__bar">Terminal<button type="button" data-copy-code>Copy</button></div>
+            <pre>$ tokkey run qwen3:8b
+&gt; Loaded on Tokkey · ready</pre>
           </div>
-        {%- endif -%}
-      </div>
-      <ol class="dc-qs__steps">
-        <li><span>01</span><b>Install the app</b><small>Download for macOS</small></li>
-        <li><span>02</span><b>Plug in Tokkey</b><small>USB-C, any port</small></li>
-        <li><span>03</span><b>Pick a model</b><small>We suggest one for your Mac</small></li>
-        <li><span>04</span><b>Run it</b><small class="dc-mono">$ tokkey run qwen3:8b</small></li>
-      </ol>
-    </section> {% endcomment %}
-  </main>
+        </section>
+        <section class="dk-step" data-n="4" id="tools">
+          <h2>Connect your tools</h2>
+          <p>Use Tokkey as the model in Cursor, VS Code and other apps.</p>
+          <div class="dk-chips">
+            <span class="dk-pill">Cursor</span>
+            <span class="dk-pill">VS Code</span>
+            <span class="dk-pill">Continue</span>
+            <span class="dk-pill">Open WebUI</span>
+          </div>
+        </section>
+
+        <div class="dk-pn">
+          <a href="{{ blog_url }}"><small>Previous</small><b>What is Tokkey</b></a>
+        </div>
+        <div class="dk-help" aria-live="polite">
+          Was this page helpful?
+          <button type="button" data-helpful="Thanks for the feedback.">Yes</button>
+          <button type="button" data-helpful="Thanks. Tell us what was missing on the Community page.">No</button>
+        </div>
+        <p class="dk-ph">Example only · commands and app behavior not final</p>
+
+        <section class="dk-tech" id="technology">
+          <h2 class="dk-h3">How Tokkey makes room</h2>
+          <p class="dk-muted">A model is split into parts. Tokkey holds all of them. Your Mac only holds the part it is using right now, runs it, then swaps in the next parts.</p>
+        </section>
+        <section class="dk-trouble" id="help">
+          <h2 class="dk-h3">If something doesn’t work</h2>
+          <details class="dk-toc">
+            <summary>The menu bar icon stays grey</summary>
+            <p class="dk-muted">Try another USB-C port and make sure the cable carries data. Then quit and reopen the app.</p>
+          </details>
+          <details class="dk-toc">
+            <summary>A model says “Too big”</summary>
+            <p class="dk-muted">Pick the 4-bit size, or a smaller model. The Models page shows what fits your Mac with Tokkey attached.</p>
+          </details>
+        </section>
+      </main>
+
+      <aside class="dk-otp" aria-label="On this page">
+        <div class="dk-otp__links">
+          <h5>ON THIS PAGE</h5>
+          <a href="#install" aria-current="location">Install the Tokkey app</a>
+          <a href="#plug">Plug in Tokkey</a>
+          <a href="#run">Run your first model</a>
+          <a href="#tools">Connect your tools</a>
+        </div>
+        <div class="dk-otp__rel">
+          <small>Related on the blog</small>
+          {%- if article_url != blank -%}
+            <a href="{{ article_url }}">Running large MoE models faster on Mac</a>
+          {%- else -%}
+            <span>Running large MoE models faster on Mac</span>
+          {%- endif -%}
+        </div>
+      </aside>
+
+      {% render 'tokkey-docs-nav', blog_url: blog_url, docs_url: docs_url, current: 'quickstart', drawer_id: drawer_id %}
+    </tokkey-docs>
+  </div>
   {%- comment -%} The shared footer is white-on-transparent, so it sits on a black band below the light page {%- endcomment -%}
   <div class="dc-footer">{% render 'tokkey-footer' %}</div>
 </div>
 
+<script src="{{ 'tokkey-docs.js' | asset_url }}" defer></script>
+
 {% stylesheet %}
-  /* Docs page (prototype blog.html): light page, 8pt spacing */
-  .dc-page {
-    --dc-bg: #f7f7f2;
-    --dc-card: #fff;
-    --dc-hair: #dadad6;
-    --dc-ink: #111110;
-    --dc-gr: #5c5c58;
-    --dc-mu: #8a8a86;
-    --dc-ac: #4abe18;
-    --dc-mono: 'Commit Mono', ui-monospace, monospace;
-    --dc-pad: clamp(16px, 8.33vw, 160px);
-    background: var(--dc-bg);
-    color: var(--dc-ink);
-    font: 400 16px/24px Inter, system-ui, -apple-system, sans-serif;
-    -webkit-font-smoothing: antialiased;
+  /* Docs page (prototype devdoc.html): white page, side nav | doc | on-this-page rail */
+  .dk-page {
+    --dc-bg: #fff;
   }
 
-  /* :where keeps this reset below the component rules */
-  :where(.dc-page) a {
-    color: inherit;
-    text-decoration: none;
+  .dk-page .dc-wrap {
+    padding-bottom: 0;
   }
 
-  .dc-page :focus-visible {
-    outline: 2px solid var(--dc-ac);
-    outline-offset: 2px;
+  .dk-body {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr) 240px;
+    padding-top: 104px;
   }
 
-  .dc-wrap {
-    max-width: calc(1600px + 2 * var(--dc-pad));
-    margin: 0 auto;
-    padding: 0 var(--dc-pad) 120px;
+  .dk-body > .tk-dnav--side {
+    padding: 32px 32px 32px 0;
   }
 
-  .dc-footer {
-    background: #000;
+  .dk-doc {
+    min-width: 0;
+    min-height: calc(100vh - 104px);
+    padding: 40px 64px 96px;
+    border-inline: 1px solid var(--dc-hair);
   }
 
-  /* Heading */
-  .dc-top {
-    padding: 160px 0 48px;
-    text-align: center;
-  }
-
-  .dc-h1 {
-    max-width: 16ch;
-    margin: 0 auto;
-    font-size: clamp(40px, 4.6vw, 80px);
-    font-weight: 600;
-    line-height: 1.04;
-    letter-spacing: -.03em;
-  }
-
-  .dc-dot {
-    color: var(--dc-ac);
-  }
-
-  .dc-pill {
+  .dk-back {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    height: 32px;
-    margin-top: 24px;
-    padding: 0 16px;
+    gap: 6px;
+    height: 36px;
+    margin: 0 0 16px;
+    padding: 0 16px 0 10px;
     border: 1px solid var(--dc-hair);
-    border-radius: 16px;
-    background: var(--dc-card);
+    border-radius: 18px;
+    background: #fff;
     font-size: 14px;
     font-weight: 500;
-    white-space: nowrap;
+    line-height: 1;
+    transition: background .2s, border-color .2s;
   }
 
-  .dc-pill i {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--dc-ac);
+  .dk-back:hover {
+    border-color: #d6d6d2;
+    background: #f0f0ed;
   }
 
-  /* Featured article card: cover band on the left, text on the right */
-  .dc-feat {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    align-items: stretch;
-    overflow: hidden;
-    border: 1px solid var(--dc-hair);
-    border-radius: 24px;
-    background: linear-gradient(160deg, #fff, #f1f1ee);
-    box-shadow: 0 12px 40px rgb(0 0 0 / .06);
+  /* Phone-only bar that opens the docs drawer */
+  .dk-docbar {
+    display: none;
   }
 
-  .dc-feat__img {
-    position: relative;
-    aspect-ratio: 2 / 1;
-    background: linear-gradient(180deg, #272727 0%, #141414 55%, #0b0b0b 100%);
-  }
-
-  .dc-feat__img img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 58%;
-  }
-
-  .dc-feat__txt {
+  .dk-crumb {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-width: 0;
-    padding: 28px 48px;
-  }
-
-  .dc-feat__pill {
-    display: inline-flex;
-    align-self: flex-start;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    height: 28px;
-    padding: 0 12px;
-    border: 1px solid var(--dc-hair);
-    border-radius: 14px;
-    background: #fff;
-    font-size: 12px;
-    font-weight: 500;
-  }
-
-  .dc-feat__pill i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--dc-ac);
-  }
-
-  .dc-feat h2 {
-    margin: 14px 0 0;
-    font-size: clamp(26px, 2vw, 38px);
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -.03em;
-  }
-
-  .dc-feat p {
-    max-width: 520px;
-    margin: 12px 0 0;
     color: var(--dc-gr);
-    font-size: 16px;
-    line-height: 24px;
-  }
-
-  .dc-feat__meta {
-    margin-top: 16px;
-    color: var(--dc-mu);
     font-size: 13px;
   }
 
-  .dc-feat__rd {
-    align-self: flex-start;
-    margin-top: 10px;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 4px;
+  .dk-crumb i {
+    font-style: normal;
   }
 
-  /* Quickstart band: dark card with a fading grid and four step tiles */
-  .dc-qs {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  .dk-crumb i::before {
+    content: "/";
+  }
+
+  .dk-crumb b {
+    font-weight: 400;
+  }
+
+  .dk-tag {
+    display: inline-flex;
     align-items: center;
-    gap: 48px;
-    margin-top: 32px;
-    padding: 40px 48px;
-    overflow: hidden;
-    border-radius: 24px;
-    background:
-      radial-gradient(60% 90% at 85% 100%, rgb(74 190 24 / .22), transparent 60%),
-      radial-gradient(80% 70% at 30% 0%, rgb(255 255 255 / .1), transparent 60%),
-      linear-gradient(160deg, #242424, #0b0b0b 70%);
+    height: 24px;
+    margin-top: 24px;
+    padding: 0 10px;
+    border-radius: 12px;
+    background: var(--dc-ink);
     color: #fff;
+    font: 400 11px var(--dc-mono);
+    letter-spacing: .06em;
   }
 
-  .dc-qs::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: linear-gradient(rgb(255 255 255 / .05) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .05) 1px, transparent 1px);
-    background-size: 40px 40px;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%);
-    mask-image: linear-gradient(90deg, transparent, #000 40%);
+  /* Anchor targets (#quickstart, #install, …) land below the fixed top nav */
+  .dk-doc [id] {
+    scroll-margin-top: 96px;
   }
 
-  .dc-qs > * {
-    position: relative;
+  .dk-doc h1 {
+    margin: 16px 0 0;
+    font-size: 56px;
+    font-weight: 600;
+    line-height: 64px;
+    letter-spacing: -.035em;
   }
 
-  .dc-qs__label {
+  .dk-sub {
+    margin: 16px 0 0;
+    color: var(--dc-gr);
+    font-size: 18px;
+    line-height: 28px;
+  }
+
+  .dk-meta {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #b0b0ac;
-    font: 400 12px/16px var(--dc-mono);
-    letter-spacing: .06em;
-    text-transform: uppercase;
+    margin-top: 16px;
   }
 
-  .dc-qs__label i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--dc-ac);
-  }
-
-  .dc-qs h2 {
-    margin: 16px 0 0;
-    font-size: 32px;
-    font-weight: 600;
-    line-height: 36px;
-    letter-spacing: -.02em;
-  }
-
-  .dc-qs p {
-    margin: 12px 0 0;
-    color: #b0b0ac;
-    font-size: 15px;
-  }
-
-  .dc-qs__actions {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    margin-top: 28px;
-  }
-
-  .dc-qs__btn {
+  .dk-meta__item {
     display: inline-flex;
     align-items: center;
-    height: 44px;
-    padding: 0 24px;
-    border-radius: 22px;
-    background: #fff;
-    color: #000;
-    font-size: 15px;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .dc-qs__btn:hover {
-    opacity: .88;
-  }
-
-  .dc-qs__link {
-    font-size: 14px;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-
-  .dc-qs__steps {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .dc-qs__steps li {
-    display: flex;
-    flex-direction: column;
-    min-height: 220px;
-    padding: 16px;
-    border: 1px solid rgb(255 255 255 / .14);
-    border-radius: 16px;
-    background: linear-gradient(160deg, rgb(255 255 255 / .06), rgb(255 255 255 / .01));
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-  }
-
-  .dc-qs__steps span {
-    color: var(--dc-ac);
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--dc-hair);
+    border-radius: 14px;
+    background: none;
+    color: var(--dc-gr);
     font: 400 12px var(--dc-mono);
   }
 
-  .dc-qs__steps b {
-    margin-top: auto;
-    font-size: 17px;
+  .dk-meta__copy {
+    margin-inline-start: 8px;
+    color: var(--dc-ink);
+    font: 500 12px Inter, system-ui, sans-serif;
+    cursor: pointer;
+  }
+
+  /* Collapsible rows: the phone "On this page" list and the troubleshooting answers */
+  .dk-toc {
+    margin-top: 48px;
+    border-block: 1px solid var(--dc-hair);
+  }
+
+  .dk-toc summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .dk-toc summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .dk-toc summary::after {
+    content: "+";
+    color: var(--dc-gr);
+    font-size: 22px;
+  }
+
+  .dk-toc[open] summary::after {
+    content: "−";
+  }
+
+  .dk-toc ol {
+    margin: 0;
+    padding: 0 0 16px 20px;
+    color: var(--dc-gr);
+  }
+
+  .dk-toc li {
+    font-size: 15px;
+    line-height: 30px;
+  }
+
+  .dk-toc--page {
+    display: none;
+  }
+
+  /* Numbered steps */
+  .dk-step {
+    position: relative;
+    margin-top: 40px;
+    padding-inline-start: 56px;
+  }
+
+  .dk-step::before {
+    content: attr(data-n);
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--dc-ink);
+    color: #fff;
+    font-size: 15px;
     font-weight: 600;
   }
 
-  .dc-qs__steps small {
-    margin-top: 12px;
-    color: #9a9a96;
+  .dk-step h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 32px;
+    letter-spacing: -.02em;
+  }
+
+  .dk-step p {
+    margin: 8px 0 0;
+    color: var(--dc-gr);
+  }
+
+  .dk-step > :is(.dk-btn, .dk-call, .dk-code, .dk-chips) {
+    margin-top: 16px;
+  }
+
+  .dk-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 24px;
+    border-radius: 20px;
+    background: var(--dc-ink);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .dk-btn:hover {
+    opacity: .88;
+  }
+
+  .dk-call {
+    display: flex;
+    gap: 16px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    background: var(--dc-tint);
+  }
+
+  .dk-call i {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: 8px;
+    border-radius: 50%;
+    background: var(--dc-ac);
+  }
+
+  .dk-code {
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--dc-ink);
+    color: #dadad6;
+    font: 14px/24px var(--dc-mono);
+  }
+
+  .dk-code__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--dc-d-hair);
+    color: var(--dc-d-mu);
+    font: 12px Inter, system-ui, sans-serif;
+  }
+
+  .dk-code__bar button {
+    height: 24px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--dc-d-hair);
+    color: #f2f2f2;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .dk-code pre {
+    margin: 0;
+    padding: 16px 20px;
+    overflow-x: auto;
+    font: inherit;
+  }
+
+  .dk-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dk-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid var(--dc-hair);
+    border-radius: 18px;
     font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* Previous link, feedback and note */
+  .dk-pn {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--dc-hair);
+  }
+
+  .dk-pn a {
+    display: block;
+    max-width: calc(50% - 8px);
+    padding: 16px 20px;
+    border: 1px solid var(--dc-hair);
+    border-radius: 16px;
+    background: #fff;
+  }
+
+  .dk-pn a:hover {
+    border-color: var(--dc-ink);
+  }
+
+  .dk-pn small {
+    display: block;
+    color: var(--dc-mu);
+    font-size: 12px;
+  }
+
+  .dk-pn b {
+    font-weight: 600;
+  }
+
+  .dk-help {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 32px;
+    color: var(--dc-gr);
+    font-size: 14px;
+  }
+
+  .dk-help button {
+    border: 0;
+    background: none;
+    color: var(--dc-ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .dk-ph {
+    margin: 16px 0 0;
+    color: var(--dc-mu);
+    font: 400 11px/16px var(--dc-mono);
+    letter-spacing: .04em;
+  }
+
+  .dk-tech {
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px solid var(--dc-hair);
+  }
+
+  .dk-trouble {
+    margin-top: 48px;
+  }
+
+  .dk-trouble .dk-toc {
+    margin-top: 16px;
+  }
+
+  .dk-trouble .dk-toc + .dk-toc {
+    margin-top: 0;
+    border-top: 0;
+  }
+
+  .dk-trouble .dk-muted {
+    margin: 0;
+    padding-bottom: 16px;
+  }
+
+  .dk-h3 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 32px;
+    letter-spacing: -.02em;
+  }
+
+  .dk-muted {
+    margin: 8px 0 0;
+    color: var(--dc-gr);
+  }
+
+  /* On this page rail */
+  .dk-otp {
+    position: sticky;
+    top: 104px;
+    align-self: start;
+    padding: 40px 0 0 32px;
+    font-size: 14px;
+  }
+
+  .dk-otp h5 {
+    margin: 0 0 12px;
+    color: var(--dc-mu);
+    font: 400 12px/16px var(--dc-mono);
+    letter-spacing: .06em;
+  }
+
+  .dk-otp__links {
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--dc-hair);
+  }
+
+  .dk-otp__links a {
+    display: block;
+    padding: 4px 0 4px 12px;
+    border-inline-start: 1px solid var(--dc-hair);
+    color: var(--dc-gr);
+  }
+
+  .dk-otp__links a[aria-current] {
+    border-color: var(--dc-ac);
+    color: var(--dc-ink);
+    font-weight: 500;
+  }
+
+  .dk-otp__rel {
+    margin-top: 24px;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--dc-fog2);
+  }
+
+  .dk-otp__rel small {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--dc-mu);
+    font-size: 12px;
+  }
+
+  .dk-otp__rel :is(a, span) {
+    font-size: 13px;
+    font-weight: 600;
     line-height: 18px;
   }
 
-  .dc-qs__steps .dc-mono {
-    font-family: var(--dc-mono);
-    font-size: 11px;
-  }
-
-  @media (max-width: 1100px) {
-    .dc-feat,
-    .dc-qs {
-      grid-template-columns: 1fr;
+  @media (max-width: 1200px) {
+    .dk-body {
+      grid-template-columns: 220px minmax(0, 1fr);
     }
 
-    .dc-qs__steps li {
-      min-height: 140px;
-    }
-  }
-
-  /* Phones: smaller heading, card text becomes a button, the quickstart band is hidden as in the prototype */
-  @media (max-width: 860px) {
-    .dc-page {
-      --dc-pad: 16px;
+    .dk-doc {
+      padding: 40px 0 96px 48px;
+      border-inline-end: 0;
     }
 
-    .dc-top {
-      padding: 104px 0 32px;
-    }
-
-    .dc-h1 {
-      font-size: 40px;
-      line-height: 48px;
-    }
-
-    .dc-feat {
-      border-radius: 16px;
-    }
-
-    .dc-feat__img {
-      aspect-ratio: 16 / 9;
-    }
-
-    .dc-feat__txt {
-      padding: 16px;
-    }
-
-    .dc-feat__rd {
-      display: inline-flex;
-      align-items: center;
-      height: 40px;
-      padding: 0 16px;
-      border-radius: 16px;
-      background: var(--dc-ink);
-      color: #fff;
-      text-decoration: none;
-    }
-
-    .dc-qs {
+    .dk-otp {
       display: none;
+    }
+
+    .dk-toc--page {
+      display: block;
+    }
+  }
+
+  /* Phones: one column, the side nav moves into the drawer opened from the sticky doc bar */
+  @media (max-width: 860px) {
+    .dk-body {
+      grid-template-columns: 1fr;
+      padding-top: 76px;
+    }
+
+    .dk-doc {
+      min-height: 0;
+      padding: 0 0 64px;
+      border: 0;
+    }
+
+    .dk-back {
+      margin: 8px 0;
+    }
+
+    .dk-docbar {
+      position: sticky;
+      top: 76px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: calc(100% + 32px);
+      height: 48px;
+      margin: 0 -16px;
+      padding: 0 16px;
+      border: 0;
+      border-bottom: 1px solid var(--dc-hair);
+      background: rgb(255 255 255 / .96);
+      color: var(--dc-ink);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .dk-crumb {
+      display: none;
+    }
+
+    .dk-doc h1 {
+      font-size: 32px;
+      line-height: 40px;
+    }
+
+    .dk-meta {
+      flex-wrap: wrap;
+    }
+
+    .dk-step {
+      padding-inline-start: 48px;
+    }
+
+    .dk-step h2 {
+      font-size: 20px;
+    }
+
+    .dk-code pre {
+      font-size: 13px;
+    }
+
+    .dk-pn a {
+      max-width: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dk-back {
+      transition: none;
     }
   }
 {% endstylesheet %}
@@ -428,14 +691,6 @@
 {
   "name": "t:names.tokkey_docs",
   "tag": "section",
-  "class": "tokkey-docs-section",
-  "settings": [
-    {
-      "type": "url",
-      "id": "quickstart_url",
-      "label": "t:settings.tokkey_quickstart_url",
-      "info": "t:info.tokkey_quickstart_url"
-    }
-  ]
+  "class": "tokkey-docs-section"
 }
 {% endschema %}

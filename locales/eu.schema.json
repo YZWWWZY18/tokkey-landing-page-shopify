@@ -215,7 +215,7 @@
     "work_quickly_to_ship": "<p>Azkar egingo dugu lan zure eskaera ahalik eta lasterren bidaltzeko. Eskaera bidalitakoan, mezu elektroniko bat jasoko duzu informazio gehiagorekin. Entregatzeko denborak zure kokapenaren araberakoak dira.</p>"
   },
   "info": {
-    "tokkey_quickstart_url": "Used by the quickstart buttons and the header pill. Leave blank to hide them.",
+    "tokkey_quickstart_url": "Used by the quickstart buttons, the header pill and the Docs links. Leave blank to use the Docs page.",
     "actions_display_style": "Gailu mugikorretan beti erabiltzen dira ikonoak",
     "applies_on_image_only": "Irudietan soilik aplikatzen da",
     "aspect_ratio_adjusted": "Diseinu batzuetan doituta",
@@ -252,6 +252,7 @@
     "tokkey_about": "Tokkey about page",
     "tokkey_faq": "Tokkey FAQ page",
     "tokkey_docs": "Tokkey docs page",
+    "tokkey_blog": "Tokkey blog page",
     "tokkey_post_moe": "Tokkey MoE article page",
     "column": "Zutabea",
     "product_title": "Produktuaren izenburua",

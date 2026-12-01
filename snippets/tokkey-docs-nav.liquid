@@ -1,0 +1,178 @@
+{% doc %}
+  Renders the Blog/Docs side nav shared by the Tokkey Blog and Docs pages (prototype assets/docs.js): the BLOG
+  category links, the DOCS quickstart links and the "New to Tokkey?" card. Without drawer_id it renders the
+  desktop nav; with drawer_id it renders the phone drawer, a native modal <dialog> with that id, opened by
+  any button with commandfor="<drawer_id>" command="show-modal". Blog links carry data-category so the Blog
+  page can filter in place. Render inside the .dc-page shell (snippets/tokkey-docs-styles).
+
+  @param {string} blog_url - Blog page path; category links append #<category>
+  @param {string} docs_url - Docs (Quickstart) page path; docs links append section anchors
+  @param {string} [current] - Active link key: a blog category ('all', 'announcements', …) or 'quickstart'
+  @param {string} [drawer_id] - Renders the phone drawer dialog with this id instead of the desktop nav
+
+  @example
+  {% render 'tokkey-docs-nav', blog_url: '/pages/blog', docs_url: '/pages/docs', current: 'quickstart' %}
+  {% render 'tokkey-docs-nav', blog_url: '/pages/blog', docs_url: '/pages/docs', current: 'quickstart', drawer_id: 'tk-docs-drawer' %}
+{% enddoc %}
+{%- liquid
+  # Links as "key|label|href suffix[|sub]"; blog keys match the Blog page filter categories.
+  # Docs links flagged "sub" are children of the Quickstart link and render indented under it.
+  assign blog_links = 'all|Latest;;announcements|Announcements;;engineering|Engineering;;benchmarks|Benchmarks;;stories|Stories' | split: ';;'
+  assign docs_links = 'quickstart|Quickstart|#quickstart;;install|Install the app|#install|sub;;plug|Plug in Tokkey|#plug|sub;;run|Run your first model|#run|sub;;tools|Connect your tools|#tools|sub;;technology|How it works|#technology;;trouble|Troubleshooting|#help' | split: ';;'
+-%}
+
+{%- capture links -%}
+  <h5>BLOG</h5>
+  {%- for link in blog_links -%}
+    {%- assign l = link | split: '|' -%}
+    <a href="{{ blog_url }}#{{ l[0] }}" data-category="{{ l[0] }}"{% if l[0] == current %} aria-current="page"{% endif %}>{{ l[1] }}</a>
+  {%- endfor -%}
+  <h5>DOCS</h5>
+  {%- for link in docs_links -%}
+    {%- assign l = link | split: '|' -%}
+    <a href="{{ docs_url }}{{ l[2] }}"{% if l[3] == 'sub' %} class="tk-dnav__sub"{% endif %}{% if l[0] == current %} aria-current="page"{% endif %}>{{ l[1] }}</a>
+  {%- endfor -%}
+  <div class="tk-dnav__qs">
+    <b>New to Tokkey?</b>
+    <p>Run your first model in about 5 minutes.</p>
+    <a href="{{ docs_url }}#quickstart">Start the quickstart →</a>
+  </div>
+{%- endcapture -%}
+
+{%- if drawer_id != blank -%}
+  <tokkey-docs-drawer>
+    <dialog class="tk-dnav-drawer" id="{{ drawer_id }}" aria-label="Docs menu">
+      <div class="tk-dnav-drawer__head">
+        <b>Docs & blog</b>
+        <button type="button" aria-label="Close" commandfor="{{ drawer_id }}" command="close">✕</button>
+      </div>
+      <nav class="tk-dnav" aria-label="Blog and docs">{{ links }}</nav>
+    </dialog>
+  </tokkey-docs-drawer>
+  <script src="{{ 'tokkey-docs-nav.js' | asset_url }}" defer></script>
+{%- else -%}
+  <nav class="tk-dnav tk-dnav--side" aria-label="Blog and docs">{{ links }}</nav>
+{%- endif -%}
+
+{% stylesheet %}
+  /* Blog/Docs side nav: sticky under the fixed top nav on desktop */
+  .tk-dnav--side {
+    position: sticky;
+    top: 104px;
+    align-self: start;
+    max-height: calc(100vh - 120px);
+    overflow: auto;
+    padding-inline-end: 8px;
+    scrollbar-width: thin;
+  }
+
+  .tk-dnav h5 {
+    margin: 32px 0 8px;
+    color: var(--dc-mu);
+    font: 400 12px/16px var(--dc-mono);
+    letter-spacing: .06em;
+  }
+
+  .tk-dnav h5:first-child {
+    margin-top: 0;
+  }
+
+  .tk-dnav a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    color: var(--dc-gr);
+    font-size: 14px;
+  }
+
+  /* Quickstart children: indented under their parent with a guide line */
+  .tk-dnav .tk-dnav__sub {
+    margin-inline-start: 18px;
+    padding-block: 4px;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-inline-start: 1px solid var(--dc-fog);
+    font-size: 13px;
+  }
+
+  .tk-dnav a:hover {
+    background: var(--dc-fog2);
+    color: var(--dc-ink);
+  }
+
+  .tk-dnav a[aria-current] {
+    background: var(--dc-tint);
+    color: var(--dc-ink);
+    font-weight: 600;
+  }
+
+  .tk-dnav a[aria-current]::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--dc-ac);
+  }
+
+  .tk-dnav__qs {
+    margin-top: 32px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--dc-ink);
+    color: #fff;
+  }
+
+  .tk-dnav__qs p {
+    margin: 4px 0 0;
+    color: var(--dc-d-mu);
+    font-size: 13px;
+    line-height: 20px;
+  }
+
+  .tk-dnav .tk-dnav__qs a {
+    margin-top: 12px;
+    padding: 0;
+    background: none;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* Phone drawer: full-screen modal dialog */
+  .tk-dnav-drawer {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 16px;
+    border: 0;
+    background: #fff;
+    color: var(--dc-ink);
+  }
+
+  .tk-dnav-drawer__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    margin-bottom: 8px;
+  }
+
+  .tk-dnav-drawer__head button {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 860px) {
+    .tk-dnav--side {
+      display: none;
+    }
+  }
+{% endstylesheet %}

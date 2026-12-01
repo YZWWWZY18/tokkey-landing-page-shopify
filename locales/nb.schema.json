@@ -14,6 +14,7 @@
     "tokkey_about": "Tokkey about page",
     "tokkey_faq": "Tokkey FAQ page",
     "tokkey_docs": "Tokkey docs page",
+    "tokkey_blog": "Tokkey blog page",
     "tokkey_post_moe": "Tokkey MoE article page",
     "404": "404",
     "colors": "Fargepalett",
@@ -1100,7 +1101,7 @@
     "disclosures": "Opplysninger"
   },
   "info": {
-    "tokkey_quickstart_url": "Used by the quickstart buttons and the header pill. Leave blank to hide them.",
+    "tokkey_quickstart_url": "Used by the quickstart buttons, the header pill and the Docs links. Leave blank to use the Docs page.",
     "carousel_layout_on_mobile": "Karusell brukes alltid på mobil",
     "video_alt_text": "Beskriv videoen for brukere av hjelpeteknologi",
     "video_autoplay": "Videoer dempes som standard",

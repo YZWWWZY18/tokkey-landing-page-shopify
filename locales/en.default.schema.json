@@ -223,7 +223,7 @@
     "work_quickly_to_ship": "<p>We will work quickly to ship your order as soon as possible. Once your order has shipped, you will receive an email with further information. Delivery times vary depending on your location.</p>"
   },
   "info": {
-    "tokkey_quickstart_url": "Used by the quickstart buttons and the header pill. Leave blank to hide them.",
+    "tokkey_quickstart_url": "Used by the quickstart buttons, the header pill and the Docs links. Leave blank to use the Docs page.",
     "actions_display_style": "Icons are always used on mobile",
     "applies_on_image_only": "Applies to images only",
     "aspect_ratio_adjusted": "Adjusted in some layouts",
@@ -263,6 +263,7 @@
     "tokkey_about": "Tokkey about page",
     "tokkey_faq": "Tokkey FAQ page",
     "tokkey_docs": "Tokkey docs page",
+    "tokkey_blog": "Tokkey blog page",
     "tokkey_post_moe": "Tokkey MoE article page",
     "404": "404",
     "accelerated_checkout": "Accelerated checkout",

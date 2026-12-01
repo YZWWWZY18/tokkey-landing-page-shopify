@@ -1,0 +1,60 @@
+{% doc %}
+  Style owner for the light page shell of the Tokkey Blog and Docs pages: the .dc-page color, type and spacing
+  tokens, the centered .dc-wrap column and the black .dc-footer band. Renders no markup.
+
+  @example
+  {% render 'tokkey-docs-styles' %}
+  <div class="dc-page"><main class="dc-wrap">…</main><div class="dc-footer">…</div></div>
+{% enddoc %}
+{% stylesheet %}
+  /* Docs and blog pages (prototype blog.html): light page shell, 8pt spacing */
+  .dc-page {
+    --dc-bg: #f7f7f2;
+    --dc-card: #fff;
+    --dc-hair: #dadad6;
+    --dc-ink: #111110;
+    --dc-gr: #5c5c58;
+    --dc-mu: #8a8a86;
+    --dc-ac: #4abe18;
+    --dc-ac-ink: #3b8f14;
+    --dc-fog: #efeee8;
+    --dc-fog2: #f4f4f2;
+    --dc-tint: #eef7e8;
+    --dc-d-hair: #2e2e2b;
+    --dc-d-mu: #b0b0ac;
+    --dc-d-card: #1a1a18;
+    --dc-mono: 'Commit Mono', ui-monospace, monospace;
+    --dc-pad: clamp(16px, 8.33vw, 160px);
+    background: var(--dc-bg);
+    color: var(--dc-ink);
+    font: 400 16px/24px Inter, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* :where keeps this reset below the component rules */
+  :where(.dc-page) a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .dc-page :focus-visible {
+    outline: 2px solid var(--dc-ac);
+    outline-offset: 2px;
+  }
+
+  .dc-wrap {
+    max-width: calc(1600px + 2 * var(--dc-pad));
+    margin: 0 auto;
+    padding: 0 var(--dc-pad) 120px;
+  }
+
+  .dc-footer {
+    background: #000;
+  }
+
+  @media (max-width: 860px) {
+    .dc-page {
+      --dc-pad: 16px;
+    }
+  }
+{% endstylesheet %}
