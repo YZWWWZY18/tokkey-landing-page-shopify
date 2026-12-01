@@ -1,8 +1,8 @@
 {% doc %}
   Renders the "Coordinated local AI" section ported from the prototype homepage v3 (.c6-sec): a MacBook
   logic-board cutaway where an intro video plays once on first view, then callouts, memory segments and
-  the "Loaded when needed" flow light up and loop. Below 1024px the board and video stack above the
-  callouts; reduced motion skips straight to the end state. The intro video is read from Shopify Files
+  the "Loaded when needed" flow light up and loop. Below 1024px the full-bleed board and video stack above two
+  callout columns; reduced motion skips straight to the end state. The intro video is read from Shopify Files
   (tk-cl6-board-intro.mp4, or tk-cl6-board-intro-m.mp4 below 1024px). Behaviour lives in assets/tokkey-coordinated-ai.js.
 
   @example
@@ -19,13 +19,13 @@
       <video class="c6-vd" id="c6v" muted playsinline preload="auto" poster="{{ 'tk-cl6-board-poster.jpg' | asset_url }}" data-src="{{ 'tk-cl6-board-intro.mp4' | file_url }}" data-src-m="{{ 'tk-cl6-board-intro-m.mp4' | file_url }}" aria-hidden="true"></video>
       <i class="c6-rim c6-r1"></i><i class="c6-rim c6-r2"></i><i class="c6-rim c6-r3"></i><i class="c6-rim c6-r4"></i><i class="c6-rim c6-r5"></i>
       <img width="119" height="128" loading="lazy" class="c6-halo" src="{{ 'tk-cl6-halo.svg' | asset_url }}" alt=""><i class="c6-slit"></i>
-      {%- comment -%} Mobile-only tags; same numbers as the callouts the desktop leader lines point to {%- endcomment -%}
-      <span class="c6-tag" style="--x:2.2%;--y:22.83%" aria-hidden="true">TK</span>
-      <span class="c6-tag" style="--x:51%;--y:28.868%" aria-hidden="true">02</span>
-      <span class="c6-tag" style="--x:39.8%;--y:34.151%" aria-hidden="true">04</span>
-      <span class="c6-tag" style="--x:62.95%;--y:34.151%" aria-hidden="true">04</span>
-      <span class="c6-tag" style="--x:10.55%;--y:47.736%" aria-hidden="true">03</span>
-      <span class="c6-tag" style="--x:93.85%;--y:47.736%" aria-hidden="true">03</span>
+      {%- comment -%} Mobile-only tags; same numbers as the callouts below. TK sits a little right of the slit so the cropped board doesn't clip it {%- endcomment -%}
+      <span class="c6-tag" style="--x:5%;--y:23.96%" aria-hidden="true">01</span>
+      <span class="c6-tag" style="--x:51%;--y:30.297%" aria-hidden="true">02</span>
+      <span class="c6-tag" style="--x:39.8%;--y:35.842%" aria-hidden="true">04</span>
+      <span class="c6-tag" style="--x:62.95%;--y:35.842%" aria-hidden="true">04</span>
+      <span class="c6-tag" style="--x:10.55%;--y:50.099%" aria-hidden="true">03</span>
+      <span class="c6-tag" style="--x:93.85%;--y:50.099%" aria-hidden="true">03</span>
     </div>
     <div class="c6-fade"></div>
     <svg class="c6-ld" viewBox="0 0 1204 333" fill="none" aria-hidden="true">
@@ -35,13 +35,18 @@
       <path pathLength="1" opacity=".45" d="M1240 270H1226.51V332H1119" stroke-width="2" stroke="#BDD9EE"/>
     </svg>
     <svg class="c6-dots" viewBox="0 0 429 125" aria-hidden="true"><circle cx="2.5" cy="2.5" r="2.5" fill="#CEE6F5"/><circle cx="122.5" cy="49.5" r="2.5" fill="#CEE6F5"/><circle cx="426.5" cy="122.5" r="2.5" fill="#CEE6F5"/></svg>
-    <div class="c6-co c6-c1"><div class="t"><em>TK</em><b>Tokkey</b></div><p>Decides what runs where<br>on your Mac.</p></div>
-    <div class="c6-co c6-c2"><div class="t"><em>02</em><b>Compute</b></div><p>Your Mac’s chip does<br>the AI work.</p></div>
-    <div class="c6-co c6-c3"><div class="t"><em>04</em><b>Working memory</b></div><p>Holds just the part in use.</p></div>
-    <div class="c6-co c6-c4"><div class="t"><em>03</em><b>Local storage</b></div><p>Stores the whole model.</p></div>
-    <div class="c6-seg c6-wm" aria-hidden="true"><div><s style="--i:0;--o:1;--d:0.00s"></s><s style="--i:1;--o:0.96;--d:0.06s"></s><s style="--i:2;--o:0.91;--d:0.12s"></s><s style="--i:3;--o:0.87;--d:0.18s"></s><s style="--i:4;--o:0.82;--d:0.24s"></s><s style="--i:5;--o:0.78;--d:0.30s"></s></div></div>
-    <div class="c6-seg c6-ls" aria-hidden="true"><div><s style="--d:0.00s"></s><s style="--d:0.02s"></s><s style="--d:0.04s"></s><s style="--d:0.06s"></s><s style="--d:0.08s"></s><s style="--d:0.10s"></s><s style="--d:0.12s"></s><s style="--d:0.14s"></s></div><div><s style="--d:0.16s"></s><s class="g" style="--d:0.18s"></s><s class="g" style="--d:0.20s"></s><s class="g" style="--d:0.22s"></s><s class="g" style="--d:0.24s"></s><s class="g" style="--d:0.26s"></s><s class="g" style="--d:0.28s"></s><s style="--d:0.30s"></s></div><div><s style="--d:0.32s"></s><s style="--d:0.34s"></s><s style="--d:0.36s"></s><s style="--d:0.38s"></s><s style="--d:0.40s"></s><s style="--d:0.42s"></s><s style="--d:0.44s"></s><s style="--d:0.46s"></s></div><div><s style="--d:0.48s"></s><s style="--d:0.50s"></s><s style="--d:0.52s"></s><s style="--d:0.54s"></s><s style="--d:0.56s"></s><s style="--d:0.58s"></s><s style="--d:0.60s"></s><s style="--d:0.62s"></s></div></div>
-    <p class="c6-rod">Loaded when needed</p>
+    {%- comment -%} Columns only lay out the stacked mobile view; on desktop they are display: contents {%- endcomment -%}
+    <div class="c6-col">
+      <div class="c6-co c6-c1"><div class="t"><em><span class="c6-dt">TK</span><span class="c6-mb">01</span></em><b>Tokkey</b></div><p>Decides what runs where <br>on your Mac.</p></div>
+      <div class="c6-co c6-c4"><div class="t"><em>03</em><b>Local storage</b></div><p>Stores the whole model.</p></div>
+      <div class="c6-seg c6-ls" aria-hidden="true"><div><s style="--d:0.00s"></s><s style="--d:0.02s"></s><s style="--d:0.04s"></s><s style="--d:0.06s"></s><s style="--d:0.08s"></s><s style="--d:0.10s"></s><s style="--d:0.12s"></s><s style="--d:0.14s"></s></div><div><s style="--d:0.16s"></s><s class="g" style="--d:0.18s"></s><s class="g" style="--d:0.20s"></s><s class="g" style="--d:0.22s"></s><s class="g" style="--d:0.24s"></s><s class="g" style="--d:0.26s"></s><s class="g" style="--d:0.28s"></s><s style="--d:0.30s"></s></div><div><s style="--d:0.32s"></s><s style="--d:0.34s"></s><s style="--d:0.36s"></s><s style="--d:0.38s"></s><s style="--d:0.40s"></s><s style="--d:0.42s"></s><s style="--d:0.44s"></s><s style="--d:0.46s"></s></div><div><s style="--d:0.48s"></s><s style="--d:0.50s"></s><s style="--d:0.52s"></s><s style="--d:0.54s"></s><s style="--d:0.56s"></s><s style="--d:0.58s"></s><s style="--d:0.60s"></s><s style="--d:0.62s"></s></div></div>
+    </div>
+    <div class="c6-col">
+      <div class="c6-co c6-c2"><div class="t"><em>02</em><b>Compute</b></div><p>Your Mac’s chip does <br>the AI work.</p></div>
+      <div class="c6-co c6-c3"><div class="t"><em>04</em><b>Working memory</b></div><p>Holds just the part in use.</p></div>
+      <div class="c6-seg c6-wm" aria-hidden="true"><div><s style="--i:0;--o:1;--d:0.00s"></s><s style="--i:1;--o:0.96;--d:0.06s"></s><s style="--i:2;--o:0.91;--d:0.12s"></s><s style="--i:3;--o:0.87;--d:0.18s"></s><s style="--i:4;--o:0.82;--d:0.24s"></s><s style="--i:5;--o:0.78;--d:0.30s"></s><s class="c6-mb"></s><s class="c6-mb"></s></div></div>
+      <p class="c6-rod">Loaded when needed</p>
+    </div>
     <svg class="c6-fl" viewBox="0 0 286 341" fill="none" aria-hidden="true">
       <path class="ln" pathLength="1" opacity=".55" d="M227 296H249C256.333 296 260 291.194 260 281.581V19.4189C260 9.80631 256.333 5 249 5H169" stroke-width="2" stroke="#4ABE18"/>
       <path class="hd" d="M260 136V159" stroke-width="2" stroke="#BDEFA5"/>
@@ -205,6 +210,12 @@
     inset: 0;
   }
 
+  /* Callout columns and mobile-only bits; columns only take part in layout below 1024px */
+  .c6-col {
+    display: contents;
+  }
+
+  .c6-mb,
   .c6-tag {
     display: none;
   }
@@ -528,7 +539,7 @@
     opacity: .68;
   }
 
-  .c6-sec.lit .c6-wm s {
+  .c6-sec.lit .c6-wm s:not(.c6-mb) {
     background: #4ABE18;
     border-color: #4ABE18;
     opacity: var(--o,1);
@@ -579,7 +590,7 @@
     animation: c6pk 3.6s cubic-bezier(.5,0,.3,1) infinite;
   }
 
-  .c6-sec.loop .c6-wm s {
+  .c6-sec.loop .c6-wm s:not(.c6-mb) {
     animation: c6wm 3.6s ease infinite;
     animation-delay: calc(1.6s + var(--i) * 70ms);
   }
@@ -632,6 +643,7 @@
     outline-offset: 6px;
   }
 
+  /* Stacked layout (Figma "Mobile · Run bigger AI models"): heading, pills row, lead, full-bleed board, 2-column callouts */
   @media (max-width:1023px) {
     .c6-sec {
       height: auto;
@@ -642,64 +654,78 @@
       width: auto;
       height: auto;
       transform: none;
-      padding: 112px 24px 64px;
+      padding: 112px 16px 64px;
     }
 
     .c6-h {
       position: static;
       width: auto;
-      font-size: clamp(32px,7vw,48px);
-      line-height: 1.22;
-      letter-spacing: -.03em;
+      font: 500 clamp(34px,8.7vw,48px)/1.18 'Inter',sans-serif;
+      letter-spacing: -.035em;
       gap: 0 .22em;
     }
 
+    /* Pills drop to their own row below the heading words */
+    .c6-h::before {
+      content: '';
+      order: 1;
+      flex-basis: 100%;
+      height: 14px;
+    }
+
     .c6-pill {
-      height: 30px;
-      border-width: 1px;
+      order: 1;
+      height: auto;
+      border-width: .75px;
     }
 
     .c6-pk {
-      width: 52px;
-      padding: 0 6px;
-      gap: 3px;
+      width: auto;
+      padding: 5px 7.5px;
+      gap: 2px;
     }
 
     .c6-key {
-      width: 27px;
-      height: 22px;
-      border-radius: 4px;
+      width: 22px;
+      height: 18px;
+      border-radius: 3.2px;
     }
 
     .c6-key::after {
-      left: 6px;
-      top: 7px;
-      width: 2.4px;
-      height: 8px;
+      left: 4.5px;
+      top: 5.8px;
+      width: 2px;
+      height: 6.5px;
+      border-radius: .65px;
     }
 
     .c6-port {
-      width: 11px;
-      height: 8px;
+      width: 9px;
+      height: 6.5px;
+      border-radius: 2px;
     }
 
     .c6-pl {
-      font-size: 17px;
-      padding: 0 12px;
-      gap: 8px;
+      padding: 0 9px;
+      gap: 6px;
+      font-size: 18px;
+      line-height: normal;
+      letter-spacing: .02em;
     }
 
     .c6-pl i {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
     }
 
     .c6-lead {
       position: static;
       width: auto;
-      margin-top: 20px;
-      font-size: 17px;
-      line-height: 26px;
+      margin-top: 16px;
+      font-size: 16px;
+      line-height: 24px;
+      color: #a1a1a6;
+      opacity: 1;
     }
 
     .c6-st {
@@ -707,71 +733,83 @@
       width: auto;
       height: auto;
       overflow: visible;
-      margin-top: 40px;
-      border-top: 1px solid #2e2e2b;
-      padding-top: 32px;
+      margin-top: 24px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       column-gap: 24px;
-      grid-template-areas: "m m" "a b" "c d" "e f";
+      grid-template-areas: "m m" "l l" "a b";
     }
 
-    /* Board art scaled to the desktop 1000×530 visible area; overlays use % of that box */
+    /* Divider between the board and the callouts */
+    .c6-st::before {
+      content: '';
+      grid-area: l;
+      height: 1px;
+      margin-bottom: 28px;
+      background: #2e2e2b;
+    }
+
+    /* Full-bleed board crop; overlays use % of this box (desktop board width = 1000 units, crop = 505) */
     .c6-art {
       grid-area: m;
       position: relative;
       inset: auto;
-      aspect-ratio: 1000 / 530;
-      margin-bottom: 32px;
+      margin: 0 -16px 28px;
+      aspect-ratio: 1000 / 505;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(180deg,#000 47.6%,transparent 94.3%);
+      mask-image: linear-gradient(180deg,#000 47.6%,transparent 94.3%);
     }
 
-    .c6-bd,
+    .c6-bd {
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1000 / 642.553;
+    }
+
+    /* The intro video covers the top 1000×530 of the board, same as desktop; its tail is clipped */
     .c6-vd {
       left: 0;
       top: 0;
       width: 100%;
-      height: 100%;
-      -webkit-mask-image: linear-gradient(180deg,#000 64%,rgba(0,0,0,.15) 94%,transparent);
-      mask-image: linear-gradient(180deg,#000 64%,rgba(0,0,0,.15) 94%,transparent);
-    }
-
-    /* The board image is taller than the box; its masked-out tail is clipped */
-    .c6-bd {
-      overflow: hidden;
-    }
-
-    .c6-bd img {
       height: auto;
+      aspect-ratio: 1000 / 530;
+    }
+
+    .c6-bd img,
+    .c6-vd {
       -webkit-mask-image: none;
       mask-image: none;
     }
 
     .c6-r1 {
       left: 47.3%;
-      top: 28.868%;
+      top: 30.297%;
       width: 7.4%;
-      height: 13.774%;
+      height: 14.456%;
     }
 
     .c6-r2 {
       left: 60.3%;
-      top: 34.151%;
+      top: 35.842%;
       width: 5.3%;
-      height: 21.698%;
+      height: 22.772%;
     }
 
     .c6-r3 {
       left: 37.2%;
-      top: 34.151%;
+      top: 35.842%;
       width: 5.2%;
-      height: 21.698%;
+      height: 22.772%;
     }
 
     .c6-r4,
     .c6-r5 {
-      top: 47.736%;
+      top: 50.099%;
       width: 5.3%;
-      height: 22.83%;
+      height: 23.96%;
     }
 
     .c6-r4 {
@@ -784,16 +822,16 @@
 
     .c6-halo {
       left: -3.7%;
-      top: 22.83%;
+      top: 23.96%;
       width: 11.9%;
-      height: 24.151%;
+      height: 25.347%;
     }
 
     .c6-slit {
       left: 2.1%;
-      top: 34.151%;
+      top: 35.842%;
       width: 1px;
-      height: 2.453%;
+      height: 2.574%;
     }
 
     /* Numbered tag centred above each component, revealed with the outlines */
@@ -821,47 +859,88 @@
     .c6-ld,
     .c6-dots,
     .c6-fl,
-    .c6-rod {
+    .c6-dt,
+    .c6-co br {
       display: none;
+    }
+
+    .c6-mb {
+      display: inline;
+    }
+
+    .c6-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
     }
 
     .c6-co {
       position: static;
       width: auto!important;
-      margin-bottom: 32px;
+      gap: 8px;
+      margin-bottom: 30px;
+    }
+
+    .c6-co .t {
+      gap: 0;
+      line-height: 24px;
+    }
+
+    .c6-co .t em {
+      width: 24px;
+    }
+
+    .c6-co .t b {
+      font-size: 18px;
     }
 
     .c6-co p {
       width: auto!important;
+      font-size: 14px;
+      line-height: 21px;
+      color: #a1a1a6;
+      opacity: 1;
+    }
+
+    /* Second-row callouts sit tight on their memory bars */
+    .c6-c4 {
+      margin-bottom: 9px;
+    }
+
+    .c6-c3 {
+      margin-bottom: 12px;
     }
 
     .c6-seg {
       position: static;
-      align-self: start;
+      gap: 4px;
     }
 
-    .c6-c1 {
-      grid-area: a;
+    .c6-seg div {
+      gap: 3.5px;
     }
 
-    .c6-c2 {
-      grid-area: b;
+    .c6-seg s {
+      width: 17px;
+      height: 10px;
     }
 
-    .c6-c4 {
-      grid-area: c;
+    .c6-seg s.c6-mb {
+      display: block;
     }
 
-    .c6-c3 {
-      grid-area: d;
+    .c6-sec.lit .c6-ls s.g,
+    .c6-sec.lit .c6-wm s:not(.c6-mb) {
+      opacity: .8;
     }
 
-    .c6-ls {
-      grid-area: e;
-    }
-
-    .c6-wm {
-      grid-area: f;
+    .c6-rod {
+      position: static;
+      margin: 12px 0 0;
+      font-size: 13px;
+      color: #8a8a86;
+      opacity: 1;
     }
 
     .c6-ft {
@@ -874,17 +953,6 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 16px;
-    }
-  }
-
-  @media (max-width:560px) {
-    .c6-st {
-      grid-template-columns: 1fr;
-      grid-template-areas: "m" "a" "b" "c" "e" "d" "f";
-    }
-
-    .c6-ls {
-      margin-bottom: 32px;
     }
   }
 
