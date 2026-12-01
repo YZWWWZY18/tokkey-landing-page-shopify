@@ -30,13 +30,15 @@
       {% render 'tokkey-docs-nav', blog_url: blog_url, docs_url: docs_url, current: 'quickstart' %}
 
       <main class="dk-doc">
-        <a class="dk-back" href="{{ blog_url }}">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Back to Docs
-        </a>
-        <button type="button" class="dk-docbar" commandfor="{{ drawer_id }}" command="show-modal">
-          <span>Get started&nbsp;&nbsp;/&nbsp;&nbsp;Quickstart</span><span aria-hidden="true">▾</span>
-        </button>
+        <div class="dk-docnav">
+          <a class="dk-back" href="{{ blog_url }}">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Back to Docs
+          </a>
+          <button type="button" class="dk-docbar" commandfor="{{ drawer_id }}" command="show-modal">
+            <span>Get started&nbsp;&nbsp;/&nbsp;&nbsp;Quickstart</span><span aria-hidden="true">▾</span>
+          </button>
+        </div>
         <nav class="dk-crumb" aria-label="Breadcrumb">
           <a href="{{ blog_url }}">Docs</a><i aria-hidden="true"></i><span>Get started</span><i aria-hidden="true"></i><b aria-current="page">Quickstart</b>
         </nav>
@@ -190,6 +192,11 @@
   .dk-back:hover {
     border-color: #d6d6d2;
     background: #f0f0ed;
+  }
+
+  /* Back link + phone doc bar; the wrapper only takes part in layout on phones, where it sticks */
+  .dk-docnav {
+    display: contents;
   }
 
   /* Phone-only bar that opens the docs drawer */
@@ -617,7 +624,7 @@
   @media (max-width: 860px) {
     .dk-body {
       grid-template-columns: 1fr;
-      padding-top: 76px;
+      padding-top: var(--tk-topnav-h);
     }
 
     .dk-doc {
@@ -626,14 +633,28 @@
       border: 0;
     }
 
+    /* Back to Docs and the doc bar stay pinned together under the top nav */
+    .dk-docnav {
+      position: sticky;
+      top: var(--tk-topnav-h);
+      z-index: 20;
+      display: block;
+      margin: 0 -16px;
+      padding: 8px 16px 0;
+      border-bottom: 1px solid var(--dc-hair);
+      background: rgb(255 255 255 / .96);
+    }
+
     .dk-back {
-      margin: 8px 0;
+      margin: 0;
+    }
+
+    /* Anchor targets clear the top nav plus the pinned Back to Docs + doc bar */
+    .dk-doc [id] {
+      scroll-margin-top: calc(var(--tk-topnav-h) + 104px);
     }
 
     .dk-docbar {
-      position: sticky;
-      top: 76px;
-      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -642,8 +663,7 @@
       margin: 0 -16px;
       padding: 0 16px;
       border: 0;
-      border-bottom: 1px solid var(--dc-hair);
-      background: rgb(255 255 255 / .96);
+      background: none;
       color: var(--dc-ink);
       font: inherit;
       font-size: 14px;

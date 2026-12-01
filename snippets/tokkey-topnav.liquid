@@ -32,6 +32,11 @@
 
 {% stylesheet %}
   /* Full-width glass nav bar pinned to the top edge of the viewport */
+  /* Rendered bar height (padding + CTA line), for content that sits or sticks right under the bar */
+  :root {
+    --tk-topnav-h: 76px;
+  }
+
   .tk-topnav {
     position: fixed;
     z-index: 50;
@@ -125,6 +130,10 @@
   }
 
   @media (max-width: 768px) {
+    :root {
+      --tk-topnav-h: 56px;
+    }
+
     .tk-topnav {
       padding: 10px 14px;
     }
@@ -151,6 +160,10 @@
 
   /* Phones: shrink everything so logo, the three links and the CTA still fit on one row */
   @media (max-width: 420px) {
+    :root {
+      --tk-topnav-h: 46px;
+    }
+
     .tk-topnav {
       gap: 10px;
       padding: 8px 10px;
