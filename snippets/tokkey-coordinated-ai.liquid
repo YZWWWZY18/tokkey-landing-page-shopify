@@ -3,7 +3,7 @@
   logic-board cutaway where an intro video plays once on first view, then callouts, memory segments and
   the "Loaded when needed" flow light up and loop. Below 1024px the board and video stack above the
   callouts; reduced motion skips straight to the end state. The intro video is read from Shopify Files
-  (tk-cl6-board-intro.mp4). Behaviour lives in assets/tokkey-coordinated-ai.js.
+  (tk-cl6-board-intro.mp4, or tk-cl6-board-intro-m.mp4 below 1024px). Behaviour lives in assets/tokkey-coordinated-ai.js.
 
   @example
   {% render 'tokkey-coordinated-ai' %}
@@ -16,7 +16,7 @@
   <div class="c6-st">
     <div class="c6-art">
       <div class="c6-bd"><img width="940" height="604" loading="lazy" src="{{ 'tk-cl6-board.png' | asset_url }}" alt="MacBook logic board with Tokkey plugged in, cutaway — concept render"></div>
-      <video class="c6-vd" id="c6v" muted playsinline preload="auto" poster="{{ 'tk-cl6-board-poster.jpg' | asset_url }}" data-src="{{ 'tk-cl6-board-intro.mp4' | file_url }}" aria-hidden="true"></video>
+      <video class="c6-vd" id="c6v" muted playsinline preload="auto" poster="{{ 'tk-cl6-board-poster.jpg' | asset_url }}" data-src="{{ 'tk-cl6-board-intro.mp4' | file_url }}" data-src-m="{{ 'tk-cl6-board-intro-m.mp4' | file_url }}" aria-hidden="true"></video>
       <i class="c6-rim c6-r1"></i><i class="c6-rim c6-r2"></i><i class="c6-rim c6-r3"></i><i class="c6-rim c6-r4"></i><i class="c6-rim c6-r5"></i>
       <img width="119" height="128" loading="lazy" class="c6-halo" src="{{ 'tk-cl6-halo.svg' | asset_url }}" alt=""><i class="c6-slit"></i>
       {%- comment -%} Mobile-only tags; same numbers as the callouts the desktop leader lines point to {%- endcomment -%}

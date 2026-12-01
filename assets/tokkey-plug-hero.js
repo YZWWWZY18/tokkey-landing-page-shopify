@@ -116,6 +116,8 @@ class TokkeyPlugHero extends HTMLElement {
     const h = innerHeight;
     this.scale = Math.max(w / 1920, h / 1080);
     this.shiftX = 0;
+    // Phones skip the far layer's blur: re-filtering a 2112px 3D layer every frame costs too much GPU memory
+    this.phone = w < 768;
     let fx = 0;
     if (w < 768) {
       this.scale = (h / 1080) * 1.02;
@@ -265,7 +267,7 @@ class TokkeyPlugHero extends HTMLElement {
       }
       if (k === 'far') {
         opacity = clamp(intro * 1.6, 0, 1);
-        blur = 4;
+        blur = this.phone ? 0 : 4;
       }
       if (k === 'bg' || k === 'dots') opacity = lerp(0.4, 1, introEased);
       el.style.transform = `translate3d(${x}px, ${y}px, ${zi}px) scale(${comp})`;

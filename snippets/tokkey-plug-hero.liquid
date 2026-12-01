@@ -32,7 +32,10 @@
         <div class="x-cam">
           {%- comment -%} Far → near; data-z is depth in px (negative = further away) {%- endcomment -%}
           <div class="x-ly" data-z="-900" data-k="bg">
-            <img src="{{ 'tk-x10-bg.webp' | asset_url }}" width="2112" height="1188" alt="">
+            <picture>
+              <source media="(max-width: 768px)" srcset="{{ 'tk-x10-bg-m.webp' | asset_url }}">
+              <img src="{{ 'tk-x10-bg.webp' | asset_url }}" width="2112" height="1188" alt="">
+            </picture>
           </div>
           <div class="x-ly" data-z="-880" data-k="dots"><canvas class="x-dots" width="2112" height="1188"></canvas></div>
           {% render 'tokkey-plug-hero-device',
@@ -151,6 +154,11 @@
     pointer-events: none;
     transform-style: preserve-3d;
     will-change: transform, opacity, filter;
+  }
+
+  /* <picture> wrappers only swap the mobile source; keep them out of layout */
+  .x-ly picture {
+    display: contents;
   }
 
   .x-ly img,
@@ -339,6 +347,17 @@
 
   /* Phones: the 16:9 frame is height-fitted on the Mac minis; the headline breaks after "in." */
   @media (max-width: 767px) {
+    /* Fewer GPU layers: each fanned copy would otherwise get its own full-size backing store
+       (the laptop render is 3694px wide), which exhausts iOS Safari's memory and crashes the tab.
+       Copies now paint into their device layer, and no layer reserves an animated filter. */
+    .x-ly {
+      will-change: transform, opacity;
+    }
+
+    .x-ly .x-cp {
+      will-change: auto;
+    }
+
     .x-hl {
       top: 190px;
       font-size: 56px;

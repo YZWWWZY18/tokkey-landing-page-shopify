@@ -36,7 +36,7 @@ class TokkeyCoordinatedAi extends HTMLElement {
         if (!entries[0].isIntersecting) return;
         this.preloader.disconnect();
         if (this.playsVideo() && !this.video.getAttribute('src')) {
-          this.video.src = this.video.dataset.src;
+          this.video.src = this.videoSrc();
           this.video.load();
         }
       },
@@ -57,6 +57,12 @@ class TokkeyCoordinatedAi extends HTMLElement {
     return Boolean(this.video) && !this.reducedMotion;
   }
 
+  /** Phones and tablets get the smaller encode (data-src-m); 1023px is where this section switches to its stacked layout */
+  videoSrc() {
+    const { src, srcM } = this.video.dataset;
+    return srcM && matchMedia('(max-width: 1023px)').matches ? srcM : src;
+  }
+
   start() {
     if (this.started) return;
     this.started = true;
@@ -65,7 +71,7 @@ class TokkeyCoordinatedAi extends HTMLElement {
       return;
     }
     const signal = this.abort.signal;
-    if (!this.video.getAttribute('src')) this.video.src = this.video.dataset.src;
+    if (!this.video.getAttribute('src')) this.video.src = this.videoSrc();
     this.video.addEventListener('ended', () => this.finish(), { once: true, signal });
     this.video.addEventListener(
       'timeupdate',
