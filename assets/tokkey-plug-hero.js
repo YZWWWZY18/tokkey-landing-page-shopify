@@ -3,7 +3,7 @@
  * A 35-frame lid-open film is drawn on one canvas while the page scrolls through a sticky pin:
  * the lid opens, the view pushes in 2x on the Tokkey key, then the key lights up. The headline
  * words rise on first view and "AI" flicks through typefaces; the headline lifts and fades with the scroll.
- * Phones skip the film (and its frame downloads); only the headline animation runs there.
+ * Phones play the same film from a lighter set: 12 frames cropped to the laptop (data-frames-m), fitted by width.
  * The loop only runs while the hero is on screen.
  */
 class TokkeyPlugHero extends HTMLElement {
@@ -18,6 +18,12 @@ class TokkeyPlugHero extends HTMLElement {
 
   /** Frame downloads in flight at once; low enough to leave bandwidth and the main thread free */
   static FRAME_CONCURRENCY = 2;
+
+  /** Phones: the laptop spans this multiple of the viewport width (1 = frame width fits the screen) */
+  static PHONE_FILM_FIT = 1.3;
+
+  /** Phone frames are cropped to this box of the 2560×1440 original: [x, y, width, height] in px */
+  static PHONE_CROP = [336, 264, 1808, 776];
 
   /** Background dot grid: spacing and layer size in px */
   static DOTS = { gap: 18, width: 2112, height: 1188 };
@@ -83,9 +89,10 @@ class TokkeyPlugHero extends HTMLElement {
     this.h = innerHeight;
     this.phone = this.w <= TokkeyPlugHero.PHONE_MAX;
     this.scale = Math.max(this.w / 1920, this.h / 1080);
+    // The film fits a phone by width (the laptop is wide), a desktop by cover
+    this.filmScale = this.phone ? (this.w / 1920) * TokkeyPlugHero.PHONE_FILM_FIT : this.scale;
     // Phones use fixed CSS sizes; desktop sizes the copy from this scale
     this.style.setProperty('--x-s', this.phone ? 1 : this.scale.toFixed(4));
-    if (this.phone) return;
 
     this.loadFrames();
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -96,13 +103,17 @@ class TokkeyPlugHero extends HTMLElement {
   }
 
   /**
-   * Sets up the frame list once, on the first non-phone fit. Only every FRAME_STRIDE-th frame is used
-   * (the canvas cross-fades between neighbours), and downloading starts when the browser is idle.
+   * Sets up the frame list once, on the first fit. Desktop uses every FRAME_STRIDE-th frame (the canvas
+   * cross-fades between neighbours); phones use their own short, cropped list. Downloading starts when idle.
    */
   loadFrames() {
     if (this.frames) return;
-    const urls = (this.dataset.frames || '').split(',').filter(Boolean);
-    this.frameUrls = urls.filter((_, i) => i % TokkeyPlugHero.FRAME_STRIDE === 0);
+    this.framesPhone = this.phone;
+    const urls = (this.dataset[this.phone ? 'framesM' : 'frames'] || '').split(',').filter(Boolean);
+    this.frameUrls = this.phone ? urls : urls.filter((_, i) => i % TokkeyPlugHero.FRAME_STRIDE === 0);
+    // Where the frame sits inside the full 1920×1080 design frame, as fractions
+    const [cx, cy, cw, ch] = this.phone ? TokkeyPlugHero.PHONE_CROP : [0, 0, 2560, 1440];
+    this.crop = { x: cx / 2560, y: cy / 1440, w: cw / 2560, h: ch / 1440 };
     this.frames = new Array(this.frameUrls.length).fill(null); // ImageBitmap once loaded
     this.loaded = 0;
 
@@ -217,7 +228,6 @@ class TokkeyPlugHero extends HTMLElement {
 
   /** @param {number} now - rAF timestamp */
   frame(now) {
-    if (this.phone) return; // phones only play the CSS headline intro
     const rect = this.getBoundingClientRect();
     const span = Math.max(1, this.offsetHeight - this.h);
     const raw = Math.min(1, Math.max(0, -rect.top / span));
@@ -228,10 +238,8 @@ class TokkeyPlugHero extends HTMLElement {
     this.smooth = this.smooth === null || this.reducedMotion ? raw : this.smooth + (raw - this.smooth) * (1 - Math.exp(-dt * 7));
     if (Math.abs(raw - this.smooth) < 0.0004) this.smooth = raw;
 
-    if (!this.phone) {
-      this.drawFilm(now, this.smooth);
-      this.updateCopy(raw);
-    }
+    this.drawFilm(now, this.smooth);
+    this.updateCopy(raw);
     this.drawDots(now / 1000);
     if (this.visible) this.requestFrame();
   }
@@ -241,7 +249,7 @@ class TokkeyPlugHero extends HTMLElement {
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     const lift = clamp((p - 0.18) / 0.5, 0, 1);
     const opacity = 1 - clamp((p - 0.42) / 0.28, 0, 1);
-    this.copy.style.transform = `translateY(${(-lift * 90 * this.scale).toFixed(1)}px) scale(${(1 + lift * 0.08).toFixed(4)})`;
+    this.copy.style.transform = `translateY(${(-lift * (this.phone ? 54 : 90 * this.scale)).toFixed(1)}px) scale(${(1 + lift * 0.08).toFixed(4)})`;
     this.copy.style.opacity = opacity.toFixed(3);
     this.copy.style.pointerEvents = opacity > 0.5 ? 'auto' : 'none';
   }
@@ -269,7 +277,7 @@ class TokkeyPlugHero extends HTMLElement {
     const fade = (1 - easeInOut(clamp((p - 0.88) / 0.12, 0, 1))).toFixed(3);
     if (this.film.style.opacity !== fade) this.film.style.opacity = fade;
 
-    const s = this.scale * (1 + zoom * z);
+    const s = this.filmScale * (1 + zoom * z);
     const fu = lerp(laptopU, keyU, z);
     const fv = lerp(laptopV, keyV, z);
     const cx = this.w / 2;
@@ -294,10 +302,16 @@ class TokkeyPlugHero extends HTMLElement {
     ctx.clearRect(0, 0, this.film.width, this.film.height);
     const a = this.frameAtOrBefore(i);
     const b = this.frames[Math.min(n - 1, i + 1)];
-    if (a) ctx.drawImage(a, left * k, top * k, 1920 * s * k, 1080 * s * k);
+    // Frames may be cropped, so place them inside the full design frame
+    const { x: cropX, y: cropY, w: cropW, h: cropH } = this.crop;
+    const dx = (left + cropX * 1920 * s) * k;
+    const dy = (top + cropY * 1080 * s) * k;
+    const dw = cropW * 1920 * s * k;
+    const dh = cropH * 1080 * s * k;
+    if (a) ctx.drawImage(a, dx, dy, dw, dh);
     if (frac > 0.01 && b) {
       ctx.globalAlpha = frac;
-      ctx.drawImage(b, left * k, top * k, 1920 * s * k, 1080 * s * k);
+      ctx.drawImage(b, dx, dy, dw, dh);
     }
   }
 

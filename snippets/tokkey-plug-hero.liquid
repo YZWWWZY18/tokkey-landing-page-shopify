@@ -3,7 +3,7 @@
   A sticky one-screen stage over a 260vh scroll track. A 35-frame lid-open film is drawn on a single
   canvas: scrolling opens the Mac lid, pushes in 2x on the Tokkey key, then lights it. The headline
   words rise on first view, "AI" flicks through ten typefaces, then the headline lifts and fades with
-  the scroll. Phones skip the film and the track: headline and button only, one screen tall.
+  the scroll. Phones play the film too, from a lighter cropped frame set.
   Behaviour lives in assets/tokkey-plug-hero.js.
 
   @example
@@ -26,6 +26,13 @@
 {% endstyle %}
 
 {%- comment -%} Film frames tk-x10-film-01..35.webp, passed to the script as a comma-separated list {%- endcomment -%}
+{%- comment -%} Phone set: tk-x10-film-m-01..12.webp, cropped to the laptop and half the frames {%- endcomment -%}
+{%- capture film_frames_m -%}
+  {%- for i in (1..12) -%}
+    {%- assign n = i | prepend: '0' | slice: -2, 2 -%}
+    {{ 'tk-x10-film-m-' | append: n | append: '.webp' | asset_url }}{% unless forloop.last %},{% endunless %}
+  {%- endfor -%}
+{%- endcapture -%}
 {%- capture film_frames -%}
   {%- for i in (1..35) -%}
     {%- assign n = i | prepend: '0' | slice: -2, 2 -%}
@@ -33,7 +40,7 @@
   {%- endfor -%}
 {%- endcapture -%}
 <section id="plug-hero" aria-label="Plug in. Run bigger AI.">
-<tokkey-plug-hero class="x10" data-frames="{{ film_frames | strip }}">
+<tokkey-plug-hero class="x10" data-frames="{{ film_frames | strip }}" data-frames-m="{{ film_frames_m | strip }}">
   <div class="x-pin">
     <div class="x-stage">
       <div class="x-ly x-bg">
@@ -256,17 +263,8 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  /* Phones: no film and no scroll track; headline and button centred in one screen */
+  /* Phones: same scroll track and film; headline and button sized in fixed px */
   @media (max-width: 767px) {
-    .x10 {
-      height: 100vh;
-      height: 100svh;
-    }
-
-    .x-film {
-      display: none;
-    }
-
     .x-copy {
       top: 38%;
       gap: 28px;
