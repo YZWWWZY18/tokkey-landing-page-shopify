@@ -13,9 +13,11 @@
   {%- comment -%} Fixed nav overlaid on the hero; it carries the Tokkey wordmark, so the hero images omit it. Kept outside .sec, whose container-type would trap the fixed positioning {%- endcomment -%}
   {% render 'tokkey-topnav' %}
   <main class="lp">
+    {%- comment -%} Curtain wrapper: bounds the hero's sticky pin so it releases once the plug hero has covered it {%- endcomment -%}
+    <div class="tk-curtain">
     <section class="sec" id="hero">
       <picture>
-        <source media="(max-width: 768px)" srcset="{{ 'tk-hero-m-01.png' | asset_url }}" width="1080" height="1269">
+        <source media="(max-width: 768px)" srcset="{{ 'tk-hero-m-01.webp' | asset_url }}" width="1080" height="1269">
         <img src="{{ 'tk-hero-pc-01.jpg' | asset_url }}" width="1920" height="1166" alt="Turn Your PC into AI PC. This Time, Own Your Intelligence">
       </picture>
       <div class="tx tx-pc">
@@ -61,6 +63,7 @@
       <a class="hot hot-pay" href="/products/tokkey-deposit-reservation" aria-label="Pay $5 Deposit"></a> {% endcomment %}
     {% comment %} </section> {% endcomment %}
     {% render 'tokkey-plug-hero' %}
+    </div>
     {% render 'tokkey-bigger-models' %}
     {% render 'tokkey-local-build' %}
     {% render 'tokkey-features' %}
@@ -82,6 +85,17 @@
   /* The homepage spans the full viewport; lift the 1920px cap tokkey.css sets for other pages */
   .tokkey-landing .lp {
     max-width: none;
+  }
+
+  /* Curtain: the hero stays pinned while the plug hero scrolls up over it */
+  .tokkey-landing .tk-curtain {
+    position: relative;
+  }
+
+  .tokkey-landing #hero {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 0;
   }
 
   /* Mobile "Deposit Now" pill under the hero title; same green as the button drawn in the desktop image */

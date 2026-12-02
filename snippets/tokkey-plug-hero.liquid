@@ -43,12 +43,6 @@
 <tokkey-plug-hero class="x10" data-frames="{{ film_frames | strip }}" data-frames-m="{{ film_frames_m | strip }}">
   <div class="x-pin">
     <div class="x-stage">
-      <div class="x-ly x-bg">
-        <picture>
-          <source media="(max-width: 767px)" srcset="{{ 'tk-x10-bg-m.webp' | asset_url }}">
-          <img src="{{ 'tk-x10-bg.webp' | asset_url }}" width="2112" height="1188" alt="">
-        </picture>
-      </div>
       <div class="x-ly x-dotlayer"><canvas class="x-dots" width="2112" height="1188"></canvas></div>
     </div>
     <canvas class="x-film" aria-hidden="true"></canvas>
@@ -84,6 +78,12 @@
     line-height: normal;
     font-family: 'HV Inter', Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Curtain: the hero above is sticky, so this section scrolls up and covers it */
+  #plug-hero {
+    position: relative;
+    z-index: 1;
   }
 
   .x-pin {
