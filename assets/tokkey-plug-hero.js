@@ -34,17 +34,11 @@ class TokkeyPlugHero extends HTMLElement {
   /** Typefaces "AI" flicks through after the headline lands: [family, style, weight, letter-spacing] */
   static FLICKER_FACES = [
     ["'HV Playfair', serif", 'italic', 400, '-0.01em'],
-    ["'HV Cormorant', serif", 'normal', 300, '0.03em'],
-    ["'HV EBG', serif", 'italic', 400, '0.01em'],
     ["'HV Bodoni', serif", 'normal', 400, '-0.02em'],
-    ["'HV DMSerif', serif", 'italic', 400, '0'],
-    ["'HV Josefin', serif", 'normal', 300, '0.06em'],
-    ["'HV Grotesk', sans-serif", 'normal', 300, '0.01em'],
     ["'HV Bebas', sans-serif", 'normal', 400, '0.06em'],
     ["'HV Courier', monospace", 'normal', 400, '0'],
-    ["'HV Playfair', serif", 'normal', 400, '-0.015em'],
   ];
-  static FLICKER_DURATIONS = [110, 100, 95, 95, 105, 120, 150, 190, 250, 340];
+  static FLICKER_DURATIONS = [150, 150, 220, 340];
 
   connectedCallback() {
     this.abort = new AbortController();
