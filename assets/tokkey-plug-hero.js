@@ -111,28 +111,33 @@ class TokkeyPlugHero extends HTMLElement {
     this.frames = new Array(this.frameUrls.length).fill(null); // ImageBitmap once loaded
     this.loaded = 0;
 
+    // The first frame is what the visitor sees, so fetch it now; the rest wait until the page is idle
+    this.loadFrame(0);
     const begin = () => this.downloadFrames();
     const whenIdle = () => ('requestIdleCallback' in window ? requestIdleCallback(begin, { timeout: 1500 }) : setTimeout(begin, 200));
     if (document.readyState === 'complete') whenIdle();
     else window.addEventListener('load', whenIdle, { once: true, signal: this.abort.signal });
   }
 
-  /** Downloads frames in scroll order with a few in flight; playback uses whatever has arrived */
+  /** Fetches and decodes one frame; the canvas is revealed when the first frame lands */
+  async loadFrame(i) {
+    if (this.abort.signal.aborted) return;
+    try {
+      const res = await fetch(this.frameUrls[i], { signal: this.abort.signal });
+      // createImageBitmap decodes off the main thread, so drawing later never stalls on decode
+      this.frames[i] = await createImageBitmap(await res.blob());
+      this.loaded++;
+      if (this.loaded === 1) this.film.classList.add('x-on');
+    } catch (e) {
+      // A failed frame stays null; playback falls back to the nearest loaded frame
+    }
+  }
+
+  /** Downloads the remaining frames in scroll order with a few in flight; playback uses whatever has arrived */
   async downloadFrames() {
-    let next = 0;
+    let next = 1; // frame 0 is already on its way
     const worker = async () => {
-      while (next < this.frameUrls.length && !this.abort.signal.aborted) {
-        const i = next++;
-        try {
-          const res = await fetch(this.frameUrls[i], { signal: this.abort.signal });
-          // createImageBitmap decodes off the main thread, so drawing later never stalls on decode
-          this.frames[i] = await createImageBitmap(await res.blob());
-          this.loaded++;
-          if (this.loaded === 1) this.film.classList.add('x-on');
-        } catch (e) {
-          // A failed frame stays null; playback falls back to the nearest loaded frame
-        }
-      }
+      while (next < this.frameUrls.length && !this.abort.signal.aborted) await this.loadFrame(next++);
     };
     await Promise.all(Array.from({ length: TokkeyPlugHero.FRAME_CONCURRENCY }, worker));
   }
