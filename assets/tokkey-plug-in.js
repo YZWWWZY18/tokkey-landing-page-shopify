@@ -1,7 +1,7 @@
 /**
  * "Local AI. Just plug in." (snippets/tokkey-plug-in.liquid).
- * Without Tokkey: a canvas draws setup requests as dots that travel the pipeline (runtime → packages →
- * settings → choose a model). They bunch up and jam at "Choose a model", where failure chips flash and most
+ * Without Tokkey: a canvas draws setup requests as streaks that travel the pipeline (runtime → packages →
+ * settings → choose a model). They pile up as dashes and jam at "Choose a model", where failure chips flash and most
  * dots bounce back to retry; only a few ever trickle through to workflow and tools. Errors pop on the nodes,
  * the install bar stalls and the setup clock keeps counting.
  * With Tokkey: the four steps light in order, the checks ping, then the cable glows. Loops while visible.
@@ -219,10 +219,13 @@ class TokkeyPlugIn extends HTMLElement {
     this.nodes[0].classList.toggle('is-busy', Math.sin(this.t * 1.3) > 0.2);
   }
 
+  /** Pipeline track, request packets as short streaks, and the jam as broken dashes under a noisy signal */
   draw() {
     const g = this.ctx;
     g.clearRect(0, 0, this.w, this.h);
     if (!this.route) return;
+    g.lineCap = 'round';
+
     // Faint pipeline track
     g.strokeStyle = 'rgba(255,255,255,0.07)';
     g.lineWidth = 1;
@@ -232,20 +235,75 @@ class TokkeyPlugIn extends HTMLElement {
     g.stroke();
     g.setLineDash([]);
 
+    // The jam colour shifts from grey to red as the queue grows
+    const jam = this.dots.filter((d) => d.mode === 'jam');
+    const heat = Math.min(1, jam.length / 32);
+    const mix = (a, b) => Math.round(a + (b - a) * heat);
+    const col = (a) => `rgba(${mix(200, 248)},${mix(200, 56)},${mix(196, 48)},${a})`;
+
+    // Packets: short streaks that stutter along the route instead of beads
     for (const d of this.dots) {
       const a = d.fade !== undefined ? Math.max(0, d.fade) : 1;
-      let col;
-      if (d.mode === 'jam' || d.mode === 'fail') col = `rgba(255,${90 + Math.round(d.hue * 40)},80,${0.9 * a})`;
-      else if (d.mode === 'pass') col = `rgba(170,170,170,${0.8 * a})`;
-      else col = `rgba(242,${150 + Math.round(d.hue * 50)},90,${0.85 * a})`;
-      g.fillStyle = col;
-      g.shadowColor = col;
-      g.shadowBlur = d.mode === 'jam' ? 10 : 6;
-      g.beginPath();
-      g.arc(d.x, d.y, d.mode === 'jam' ? 2.6 : 2.2, 0, Math.PI * 2);
-      g.fill();
+      if (d.mode === 'flow') {
+        const flick = 0.45 + 0.55 * Math.abs(Math.sin(d.s / 23 + d.hue * 9));
+        let prev = this.along(Math.max(0, d.s - 26));
+        for (let k = 1; k <= 4; k++) {
+          const p = this.along(Math.max(0, d.s - 26 + k * 6.5));
+          g.strokeStyle = `rgba(242,242,240,${(k / 4) * 0.75 * flick})`;
+          g.lineWidth = 1.6;
+          g.beginPath();
+          g.moveTo(prev.x, prev.y);
+          g.lineTo(p.x, p.y);
+          g.stroke();
+          prev = p;
+        }
+      } else if (d.mode === 'fail') {
+        const len = 0.035;
+        g.strokeStyle = `rgba(248,56,48,${0.85 * a})`;
+        g.lineWidth = 1.6;
+        g.beginPath();
+        g.moveTo(d.x - d.vx * len, d.y - d.vy * len);
+        g.lineTo(d.x, d.y);
+        g.stroke();
+      } else if (d.mode === 'pass') {
+        g.strokeStyle = `rgba(176,176,172,${0.7 * a})`;
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.moveTo(d.x - 6, d.y);
+        g.lineTo(d.x, d.y);
+        g.stroke();
+      }
     }
-    g.shadowBlur = 0;
+
+    // The jam: queued packets pile up as broken dashes, and the signal above the box turns to noise
+    if (this.jamAt) {
+      const pk = this.pts[3];
+      const x0 = pk.x - pk.w * 0.46;
+      const x1 = pk.x + pk.w * 0.46;
+      const y = this.jamAt.y - 2;
+      const amp = 2 + heat * 6;
+
+      g.strokeStyle = col(0.35 + 0.5 * heat);
+      g.lineWidth = 1.3;
+      g.shadowColor = col(0.6);
+      g.shadowBlur = 6 * heat;
+      g.beginPath();
+      for (let x = x0; x <= x1; x += 5) {
+        const n = (Math.random() - 0.5) * amp * (Math.random() < 0.18 ? 2.2 : 1);
+        x === x0 ? g.moveTo(x, y + n) : g.lineTo(x, y + n);
+      }
+      g.stroke();
+      g.shadowBlur = 0;
+
+      for (const d of jam) {
+        g.strokeStyle = col(0.55);
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.moveTo(d.x - 3, d.y);
+        g.lineTo(d.x + 3, d.y);
+        g.stroke();
+      }
+    }
   }
 
   /** With Tokkey: steps light in sequence, checks ping, cable goes live; holds, then repeats */

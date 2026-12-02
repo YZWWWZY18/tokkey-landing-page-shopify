@@ -1,11 +1,10 @@
 {% doc %}
-  Renders the "Plug in. Run bigger AI." hero ported from the prototype homepage (Hero 10).
-  A full-viewport 1920×1080 stage, cover-scaled, holds layered device renders at different depths.
-  Once the hero is mostly in view the sequence plays on a timer: layers fly in, the fanned device
-  copies unfold, the headline rises, "AI" flicks through ten typefaces and the Tokkey keys light one
-  by one. Nothing is driven by scroll. Animation is driven by assets/tokkey-plug-hero.js.
-  Phones (<768px) skip the layer stack, which crashes iOS tabs, and fade in tk-x10-still-m.webp: a
-  pre-rendered frame of the finished scene, captured from these layers in their final phone pose.
+  Renders the "Plug in. Run bigger AI." hero ported from the prototype homepage.
+  A sticky one-screen stage over a 260vh scroll track. A 35-frame lid-open film is drawn on a single
+  canvas: scrolling opens the Mac lid, pushes in 2x on the Tokkey key, then lights it. The headline
+  words rise on first view, "AI" flicks through ten typefaces, then the headline lifts and fades with
+  the scroll. Phones skip the film and the track: headline and button only, one screen tall.
+  Behaviour lives in assets/tokkey-plug-hero.js.
 
   @example
   {% render 'tokkey-plug-hero' %}
@@ -26,75 +25,38 @@
   @font-face { font-family: 'HV EBG'; src: url({{ 'tk-hv-ebgaramond-i.woff2' | asset_url }}) format('woff2'); font-style: italic; font-weight: 400; font-display: block; }
 {% endstyle %}
 
-{%- comment -%} Phones fetch nothing for the layers; a 1×1 blank stands in for their renders {%- endcomment -%}
-{%- assign blank_src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' -%}
+{%- comment -%} Film frames tk-x10-film-01..35.webp, passed to the script as a comma-separated list {%- endcomment -%}
+{%- capture film_frames -%}
+  {%- for i in (1..35) -%}
+    {%- assign n = i | prepend: '0' | slice: -2, 2 -%}
+    {{ 'tk-x10-film-' | append: n | append: '.webp' | asset_url }}{% unless forloop.last %},{% endunless %}
+  {%- endfor -%}
+{%- endcapture -%}
 <section id="plug-hero" aria-label="Plug in. Run bigger AI.">
-<tokkey-plug-hero class="x10">
+<tokkey-plug-hero class="x10" data-frames="{{ film_frames | strip }}">
   <div class="x-pin">
-    <div class="x-view">
-      <div class="x-stage">
-        <div class="x-cam">
-          <picture class="x-still">
-            <source media="(max-width: 767px)" srcset="{{ 'tk-x10-still-m.webp' | asset_url }}">
-            <img src="{{ blank_src }}" width="3168" height="1782" alt="Tokkey plugged into a Mac mini and a MacBook. Concept render">
-          </picture>
-          {%- comment -%} Far → near; data-z is depth in px (negative = further away) {%- endcomment -%}
-          <div class="x-ly" data-z="-900" data-k="bg">
-            <picture>
-              <source media="(max-width: 767px)" srcset="{{ blank_src }}">
-              <img src="{{ 'tk-x10-bg.webp' | asset_url }}" width="2112" height="1188" alt="">
-            </picture>
-          </div>
-          <div class="x-ly" data-z="-880" data-k="dots"><canvas class="x-dots" width="2112" height="1188"></canvas></div>
-          {% render 'tokkey-plug-hero-device',
-            blank_src: blank_src,
-            key: 'far',
-            z: -520,
-            matrix: '0.866025,-0.500000,0.500000,0.866025,-8.804688,-74.741455',
-            copies: '30.0000:436.16:341.97|15.0000:401.43:346.06|0.0000:0.00:0.00',
-            width: 763.0,
-            height: 763.0,
-            key_rect: '425.0,325.0,136.0,171.0'
-          %}
-          <div class="x-ly" data-z="0" data-k="shade"><div class="x-shade x-sh-top"></div></div>
-          <h2 class="x-hl" aria-label="Plug in. Run bigger AI.">
-            <span class="x-l1"><span class="x-w" style="--i:0">Plug</span> <span class="x-w" style="--i:1">in.</span></span><br class="x-mb">
-            <span class="x-l2"><span class="x-w" style="--i:2">Run</span> <span class="x-w" style="--i:3">bigger</span> <span class="x-w" style="--i:4"><span class="x-ai">AI</span><i>.</i></span></span>
-          </h2>
-          {% render 'tokkey-plug-hero-device',
-            blank_src: blank_src,
-            key: 'laptop',
-            z: 260,
-            dy: -216,
-            matrix: '1.000000,0.000000,0.000000,1.000000,369.000000,-854.000000',
-            copies: '0.0000:0.00:0.00|15.0000:1371.00:652.62|30.0000:1372.74:655.67',
-            width: 3694.0,
-            height: 2079.0,
-            key_rect: '1225.3,1516.0,178.7,168.0',
-            alt: 'Tokkey plugged into a MacBook. Concept render'
-          %}
-          {% render 'tokkey-plug-hero-device',
-            blank_src: blank_src,
-            key: 'front',
-            z: 420,
-            dy: -54,
-            matrix: '0.866025,0.500000,-0.500000,0.866025,233.669922,268.077881',
-            copies: '0.0000:0.00:0.00|15.0000:611.98:1390.18|38.5428:532.57:1317.18',
-            width: 1357.6,
-            height: 1018.2,
-            key_rect: '350.9,492.9,170.9,231.9',
-            alt: 'Tokkey plugged into a Mac mini. Concept render'
-          %}
-          <div class="x-ly" data-z="440" data-k="shade"><div class="x-shade x-sh-side"></div></div>
-        </div>
+    <div class="x-stage">
+      <div class="x-ly x-bg">
+        <picture>
+          <source media="(max-width: 767px)" srcset="{{ 'tk-x10-bg-m.webp' | asset_url }}">
+          <img src="{{ 'tk-x10-bg.webp' | asset_url }}" width="2112" height="1188" alt="">
+        </picture>
       </div>
+      <div class="x-ly x-dotlayer"><canvas class="x-dots" width="2112" height="1188"></canvas></div>
+    </div>
+    <canvas class="x-film" aria-hidden="true"></canvas>
+    <div class="x-copy">
+      <h2 class="x-hl" aria-label="Plug in. Run bigger AI.">
+        <span class="x-l1"><span class="x-w" style="--i:0">Plug</span> <span class="x-w" style="--i:1">in.</span></span><br class="x-mb">
+        <span class="x-l2"><span class="x-w" style="--i:2">Run</span> <span class="x-w" style="--i:3">bigger</span> <span class="x-w" style="--i:4"><span class="x-ai">AI</span><i>.</i></span></span>
+      </h2>
+      <a class="x-dep" href="/products/tokkey-deposit-reservation">
+        Reserve for $5
+        {%- comment -%} Decorative arrow {%- endcomment -%}
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
     </div>
     <div class="x-grain"></div>
-    <a class="x-dep" href="/products/tokkey-deposit-reservation">
-      Reserve for $5
-      {%- comment -%} Decorative arrow {%- endcomment -%}
-      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </a>
   </div>
 </tokkey-plug-hero>
 </section>
@@ -102,14 +64,15 @@
 <script src="{{ 'tokkey-plug-hero.js' | asset_url }}" defer></script>
 
 {% stylesheet %}
-  /* Plug hero (prototype Hero 10): one viewport tall; the script plays the sequence on first view */
+  /* Plug hero: a 260vh scroll track with a sticky one-screen pin. --x-s is the cover scale of the
+     1920×1080 design frame, set by the script; everything sized in design px multiplies by it */
   .x10 {
+    --x-s: 1;
     --x10-green: #4abe18;
     --x10-ease: cubic-bezier(.2, .7, .1, 1);
     position: relative;
     display: block;
-    height: 100vh;
-    height: 100svh;
+    height: 260vh;
     background: #000;
     line-height: normal;
     font-family: 'HV Inter', Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif;
@@ -125,37 +88,17 @@
     background: #000;
   }
 
-  .x-view {
-    position: absolute;
-    inset: 0;
-    perspective: 1600px;
-    perspective-origin: 50% 45%;
-  }
-
-  /* 1920×1080 design frame, cover-scaled to the viewport by the script */
+  /* 1920×1080 design frame, cover-scaled and centred; holds the backdrop layers */
   .x-stage {
     position: absolute;
     left: 50%;
     top: 50%;
     width: 1920px;
     height: 1080px;
-    transform-style: preserve-3d;
-    will-change: transform;
+    transform: translate(-50%, -50%) scale(var(--x-s));
   }
 
-  /* Until the script fits the stage and starts the intro, the layers sit unscaled at their raw
-     positions; keep them invisible (opacity, so the headline stays in the accessibility tree) */
-  .x10:not(.x-ready) .x-stage {
-    opacity: 0;
-  }
-
-  .x-cam {
-    position: absolute;
-    inset: 0;
-    transform-style: preserve-3d;
-    will-change: transform;
-  }
-
+  /* Wave texture and dot grid fade out at the bottom into the next section */
   .x-ly {
     position: absolute;
     left: -96px;
@@ -163,20 +106,15 @@
     width: 2112px;
     height: 1188px;
     pointer-events: none;
-    transform-style: preserve-3d;
-    will-change: transform, opacity, filter;
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 62%, rgb(0 0 0 / .5) 80%, transparent 96%);
+    mask-image: linear-gradient(180deg, #000 0, #000 62%, rgb(0 0 0 / .5) 80%, transparent 96%);
   }
 
-  /* <picture> wrappers only swap the mobile source; keep them out of layout */
+  /* <picture> only swaps the phone source; keep it out of layout */
   .x-ly picture {
     display: contents;
   }
 
-  .x-still {
-    display: none;
-  }
-
-  .x-still img,
   .x-ly img,
   .x-ly canvas {
     display: block;
@@ -185,80 +123,43 @@
     user-select: none;
   }
 
-  .x-dots {
+  /* The film is drawn in viewport px; it fades in once the first frame has loaded */
+  .x-film {
     position: absolute;
     inset: 0;
-  }
-
-  /* Three copies per device, fanned apart; they unfold from the first copy on load */
-  .x-ly .x-cp {
-    position: absolute;
-    left: 0;
-    top: 0;
-    transform-origin: 0 0;
-    will-change: transform;
-  }
-
-  .x-ly .x-cp img {
-    position: absolute;
-    max-width: none;
-  }
-
-  .x-ly .x-cp .x-rd {
-    left: 0;
-    top: 0;
-  }
-
-  .x-ly[data-k="far"] .x-rd {
-    filter: brightness(.5) contrast(.9);
-  }
-
-  /* Key lights: dim face underneath, glow on top; scroll cross-fades them */
-  .x-kd {
-    opacity: 1;
-    will-change: opacity;
-  }
-
-  .x-kg {
-    opacity: 0;
-    mix-blend-mode: screen;
-    filter: brightness(1.35) drop-shadow(0 0 6px #fff) drop-shadow(0 0 22px rgb(255 255 255 / .7)) drop-shadow(0 0 60px rgb(255 255 255 / .4));
-    will-change: opacity;
-  }
-
-  .x-shade {
-    position: absolute;
-    inset: -60px;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
+    opacity: 0;
+    transition: opacity .9s var(--x10-ease);
   }
 
-  .x-sh-top {
-    background:
-      radial-gradient(42% 30% at 50% 27%, rgb(0 0 0 / .72), rgb(0 0 0 / 0) 100%),
-      linear-gradient(180deg, rgb(0 0 0 / .9), rgb(0 0 0 / .55) 30%, rgb(0 0 0 / 0) 56%);
+  .x-film.x-on {
+    opacity: 1;
   }
 
-  .x-sh-side {
-    background:
-      linear-gradient(270deg, rgb(0 0 0 / .8), rgb(0 0 0 / 0) 26%),
-      linear-gradient(60deg, rgb(0 0 0 / .75), rgb(0 0 0 / 0) 34%);
-  }
-
-  /* Headline sits in the stage at depth 0; the script pulls it in front of the devices */
-  .x-hl {
+  /* Headline and button share one block so a single transform lifts and fades both on scroll */
+  .x-copy {
     position: absolute;
     left: 0;
     right: 0;
-    top: 220px;
+    top: calc(50% - 220px * var(--x-s));
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(28px * var(--x-s));
+    will-change: transform, opacity;
+  }
+
+  .x-hl {
     margin: 0;
     text-align: center;
-    font-size: 112px;
-    line-height: 140px;
+    font-size: calc(112px * var(--x-s));
+    line-height: calc(140px * var(--x-s));
     letter-spacing: -.03em;
     font-weight: 600;
     text-shadow: 0 2px 30px rgb(0 0 0 / .55);
-    transform-style: preserve-3d;
-    will-change: transform, opacity;
   }
 
   .x-hl .x-l1 {
@@ -298,18 +199,6 @@
     animation-delay: calc(.55s + var(--i) * 70ms);
   }
 
-  @keyframes x10StillIn {
-    from {
-      opacity: 0;
-      transform: scale(1.06);
-    }
-
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
   @keyframes x10WordIn {
     to {
       opacity: 1;
@@ -318,12 +207,7 @@
     }
   }
 
-  /* CTA centred under the headline; the script follows the headline as it lifts and fades */
   .x-dep {
-    position: absolute;
-    left: 50%;
-    top: 0;
-    z-index: 6;
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -336,13 +220,12 @@
     text-decoration: none;
     white-space: nowrap;
     opacity: 0;
-    pointer-events: none;
-    transform: translate(-50%, 12px);
-    transition: transform .9s var(--x10-ease), box-shadow .2s;
+    transform: translateY(12px);
+    transition: box-shadow .2s;
   }
 
   .x-ready .x-dep {
-    transform: translate(-50%, 0);
+    animation: x10WordIn 1s var(--x10-ease) 1.3s forwards;
   }
 
   .x-dep svg {
@@ -373,50 +256,23 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  /* Phones: the 16:9 frame is height-fitted on the Mac minis; the headline breaks after "in." */
+  /* Phones: no film and no scroll track; headline and button centred in one screen */
   @media (max-width: 767px) {
-    /* Phones: the layer stack (3D or flat) exhausts iOS WebKit's GPU memory and the tab reloads,
-       so phones hide it and show the pre-rendered still instead; nothing else reserves a layer */
-    .x-view {
-      perspective: none;
+    .x10 {
+      height: 100vh;
+      height: 100svh;
     }
 
-    .x-stage,
-    .x-cam,
-    .x-hl {
-      transform-style: flat;
-      will-change: auto;
-    }
-
-    .x-ly {
+    .x-film {
       display: none;
     }
 
-    .x-still {
-      display: block;
-      position: absolute;
-      left: -96px;
-      top: -54px;
-      width: 2112px;
-      height: 1188px;
-      opacity: 0;
-    }
-
-    .x-ready .x-still {
-      animation: x10StillIn 1.8s var(--x10-ease) forwards;
-    }
-
-    /* Mac minis at 75%, shrunk about the bottom centre of the phone view (stage x 560, see fit()'s
-       shiftX) in layer px; the top fades out so the still's edge melts into the black */
-    .x-still img {
-      transform: scale(.75);
-      transform-origin: 656px 1134px;
-      -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%);
-      mask-image: linear-gradient(180deg, transparent, #000 30%);
+    .x-copy {
+      top: 38%;
+      gap: 28px;
     }
 
     .x-hl {
-      top: 190px;
       font-size: 56px;
       line-height: 64px;
       letter-spacing: -.035em;
@@ -434,12 +290,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .x-ready .x-still {
-      animation: none;
-      opacity: 1;
-    }
-
-    .x-ready .x-hl .x-w {
+    .x-ready .x-hl .x-w,
+    .x-ready .x-dep {
       animation: none;
       opacity: 1;
       transform: none;

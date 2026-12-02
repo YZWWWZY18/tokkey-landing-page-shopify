@@ -99,7 +99,7 @@
     <div class="lb-vs" role="table" aria-label="Frontier cloud model compared with Tokkey">
       <div class="lb-vs-row lb-vs-head" role="row">
         <span role="columnheader"></span>
-        <span role="columnheader">Frontier cloud model<small>Claude-class</small></span>
+        <span role="columnheader">Frontier cloud model<small>Cloud API</small></span>
         <span role="columnheader" class="lb-vs-tk">Tokkey · local 125B<small>on your Mac</small></span>
       </div>
       <div class="lb-vs-row" role="row" data-tk-reveal><span role="rowheader">Complete, playable game from one prompt</span><span role="cell" class="lb-yes">Yes</span><span role="cell" class="lb-yes">Yes</span></div>
@@ -264,7 +264,7 @@
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: conic-gradient(from var(--lb-spin), transparent 0 70%, #f2a65a 80%, #4abe18 90%, transparent 100%);
+    background: conic-gradient(from var(--lb-spin), transparent 0 68%, rgb(255 255 255 / 0.12) 80%, rgb(255 255 255 / 0.9) 90%, transparent 100%);
     opacity: 0;
     transition: opacity 0.6s ease;
   }
@@ -275,10 +275,23 @@
     animation: lb-orbit 2.4s linear infinite;
   }
 
+  /* Done: a soft white rim, and the beam keeps circling slowly */
   .lb-win[data-state='done'] {
-    background: rgb(74 190 24 / 0.35);
-    box-shadow: 0 40px 120px -40px rgb(0 0 0 / 0.9), 0 0 80px -20px rgb(74 190 24 / 0.35);
-    transition: background 0.8s ease, box-shadow 0.8s ease;
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0.08) 40%, rgb(255 255 255 / 0.18));
+    box-shadow: 0 40px 120px -40px rgb(0 0 0 / 0.9), 0 0 80px -30px rgb(255 255 255 / 0.18);
+    transition: box-shadow 0.8s ease;
+  }
+
+  .lb-win[data-state='done']::before {
+    opacity: 0.55;
+    animation: lb-orbit 6s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lb-win[data-state='done']::before {
+      opacity: 0;
+      animation: none;
+    }
   }
 
   @property --lb-spin {
@@ -461,7 +474,7 @@
 
   .lb-steps li.on i {
     border-color: #444;
-    border-top-color: #ffd27a;
+    border-top-color: #fff;
     animation: lb-rot 0.7s linear infinite;
   }
 
@@ -565,7 +578,7 @@
   .lb-prog i {
     display: block;
     height: 100%;
-    background: linear-gradient(90deg, #f2a65a, var(--lb-g));
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.15), #fff);
     transform: scaleX(0);
     transform-origin: 0 50%;
   }
@@ -576,7 +589,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    background: #120f1f;
+    background: #0b0b0b;
   }
 
   .lb-blueprint,
@@ -588,7 +601,7 @@
   .lb-blueprint {
     display: grid;
     place-items: center;
-    background: radial-gradient(70% 60% at 50% 40%, #241b3a, #0d0b16);
+    background: radial-gradient(70% 60% at 50% 42%, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015) 70%), #0b0b0b;
     transition: opacity 0.8s ease 0.3s;
   }
 
@@ -616,20 +629,20 @@
     align-items: center;
     gap: 12px;
     padding: 12px 18px;
-    border: 1px solid rgb(255 255 255 / 0.1);
+    border: 1px solid rgb(255 255 255 / 0.14);
     border-radius: 99px;
-    background: rgb(10 8 18 / 0.7);
+    background: rgb(255 255 255 / 0.06);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
     font: 500 13px/1 var(--lb-mono);
-    color: #fbe8c8;
+    color: #f2f2f2;
   }
 
   .lb-spin {
     width: 14px;
     height: 14px;
-    border: 2px solid rgb(251 232 200 / 0.2);
-    border-top-color: #ffd27a;
+    border: 2px solid rgb(255 255 255 / 0.18);
+    border-top-color: #fff;
     border-radius: 50%;
     animation: lb-rot 0.8s linear infinite;
   }
@@ -650,7 +663,6 @@
 
   .lb-win[data-state='done'] .lb-spin {
     animation: none;
-    border-color: var(--lb-g);
   }
 
   .lb-game {
@@ -723,7 +735,8 @@
     border: 1px solid rgb(255 255 255 / 0.14);
     border-radius: 99px;
     background: transparent;
-    font: 500 13px/1 Geist, Inter, sans-serif;
+    font: 500 14px/1 Inter, sans-serif;
+    letter-spacing: -0.005em;
     color: #ddd;
     cursor: pointer;
     white-space: nowrap;
@@ -742,13 +755,18 @@
   }
 
   .lb-btn--main {
-    border-color: transparent;
-    background: linear-gradient(180deg, #82ea57, #49bd18);
+    border-color: #fff;
+    background: #000;
     color: #fff;
+    font-weight: 600;
   }
 
   .lb-btn--main:hover {
-    background: linear-gradient(180deg, #92f267, #52c920);
+    background: #161616;
+  }
+
+  .lb-btn--main:active {
+    transform: scale(0.97);
   }
 
   .lb-btn:focus-visible,
@@ -807,6 +825,7 @@
     gap: 24px;
     padding: 20px 4px;
     border-bottom: 1px solid rgb(255 255 255 / 0.07);
+    font-family: Inter, sans-serif;
     font-size: 17px;
     color: #a6a6aa;
   }
@@ -824,11 +843,23 @@
     font: 500 11px/1 var(--lb-mono);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #666;
+    color: #5c5c58;
   }
 
-  .lb-vs-tk {
-    color: var(--lb-g);
+  /* Column titles: light grey, with Tokkey's in white semibold */
+  .lb-vs-head [role='columnheader'] {
+    font: 300 clamp(18px, 1.4vw, 24px) / 1.2 Inter, sans-serif;
+    letter-spacing: -0.02em;
+    color: #808080;
+  }
+
+  .lb-vs-head .lb-vs-tk {
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .lb-vs-head .lb-vs-tk small {
+    color: #8a8a86;
   }
 
   .lb-vs-row [role='rowheader'] {
@@ -858,9 +889,19 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.4 2.3 4.6-5' fill='none' stroke='%234abe18' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 
+  /* The cloud column's ticks are grey, so the green stays on Tokkey */
+  .lb-vs-row > [role='cell']:nth-child(2) {
+    color: #808080;
+  }
+
+  .lb-vs-row > [role='cell']:nth-child(2).lb-yes::before {
+    background-color: rgb(255 255 255 / 0.06);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.4 2.3 4.6-5' fill='none' stroke='%23808080' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
   .lb-no::before {
-    background-color: rgb(255 120 100 / 0.12);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.5 3.5l5 5M8.5 3.5l-5 5' stroke='%23ff8a78' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-color: rgb(248 56 48 / 0.12);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.5 3.5l5 5M8.5 3.5l-5 5' stroke='%23F83830' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
   }
 
   .lb-vs-row > .lb-yes:last-child {

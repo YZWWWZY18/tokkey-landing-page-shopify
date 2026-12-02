@@ -1,6 +1,6 @@
 {% doc %}
   Renders the "Pay a $5 deposit. Lock the VIP price of $129." section ported from the prototype
-  homepage (.dp-sec): a key render beside the VIP and super early bird price cards and a
+  homepage (.dp-sec): a key render beside the VIP and MSRP price cards and a
   "Reserve for $5" button that links to the deposit reservation product. Cards stack below 768px.
   Classes use a dps- prefix because tokkey.css already styles .dp-* for the deposit product page.
 
@@ -15,21 +15,22 @@
     <h2 class="dps-h" id="dp-h"><b>Pay a $5 deposit.</b> <span>Lock the VIP price of $129<i>.</i></span></h2>
     <div class="dps-grid">
       <figure class="dps-media">
-        <i class="dps-glow" aria-hidden="true"></i>
-        <img src="{{ 'tk-dp-key.webp' | asset_url }}" width="900" height="795" alt="Tokkey, front view. Concept render" loading="lazy">
-        <i class="dps-floor" aria-hidden="true"></i>
+        <picture>
+          <source media="(max-width: 767px)" srcset="{{ 'tk-dp-hand-m.webp' | asset_url }}" width="1200" height="670">
+          <img src="{{ 'tk-dp-hand.webp' | asset_url }}" width="2400" height="1340" alt="Tokkey held between two fingers, small enough to carry anywhere" loading="lazy">
+        </picture>
       </figure>
       <div class="dps-side">
         <div class="dps-cards">
           <article class="dps-card dps-vip">
             <span class="dps-lbl"><i aria-hidden="true"></i>VIP only</span>
-            <p class="dps-price">$129</p>
+            <div class="dps-row"><p class="dps-price">$129</p></div>
             <p class="dps-msrp">MSRP <s>$189</s><span class="dps-save">Save $60</span></p>
           </article>
           <article class="dps-card dps-eb">
-            <span class="dps-lbl">Super early bird</span>
-            <p class="dps-price">$149</p>
-            <p class="dps-msrp">MSRP <s>$189</s></p>
+            <span class="dps-lbl">MSRP</span>
+            <div class="dps-row"><p class="dps-price">$189</p></div>
+            <p class="dps-msrp">Regular retail price</p>
           </article>
         </div>
         <a class="dps-cta" href="/products/tokkey-deposit-reservation">
@@ -37,7 +38,7 @@
           {%- comment -%} Decorative arrow {%- endcomment -%}
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <p class="dps-note">The $5 deposit holds the VIP price and comes off your final payment. Prices are placeholders until launch.</p>
+        <p class="dps-note">Prices in USD. See the reservation page for full deposit terms.</p>
       </div>
     </div>
   </div>
@@ -68,7 +69,7 @@
 
   .dps-h span {
     font-weight: 300;
-    color: #8a8a88;
+    color: #9a9a9a;
   }
 
   .dps-h i {
@@ -92,39 +93,31 @@
     margin: 0;
     border-radius: 24px;
     overflow: hidden;
-    background: radial-gradient(70% 60% at 50% 42%, #1c1c1e, #0a0a0b 75%);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08);
+    background: #000;
   }
 
+  /* Photo fills the card; a black fade on the left and bottom blends it into the page */
   .dps-media img {
-    position: relative;
-    z-index: 2;
-    width: min(64%, 420px);
-    height: auto;
-    filter: drop-shadow(0 40px 60px rgb(0 0 0 / .7));
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    border-radius: inherit;
+    object-fit: cover;
+    object-position: 57% 50%;
   }
 
-  .dps-glow {
+  .dps-media::after {
+    content: "";
     position: absolute;
-    z-index: 1;
-    left: 50%;
-    top: 46%;
-    width: 60%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(255 255 255 / .1), transparent);
-    transform: translate(-50%, -50%);
-  }
-
-  .dps-floor {
-    position: absolute;
-    z-index: 1;
-    left: 18%;
-    right: 18%;
-    bottom: 14%;
-    height: 18px;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(0 0 0 / .8), transparent);
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, #000 0%, rgb(0 0 0 / .82) 14%, rgb(0 0 0 / .35) 34%, rgb(0 0 0 / 0) 56%),
+      linear-gradient(0deg, #000 0%, rgb(0 0 0 / 0) 22%);
   }
 
   .dps-side {
@@ -216,8 +209,16 @@
     color: #f2f2f2;
   }
 
+  .dps-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
   .dps-price {
-    margin: 16px 0 0;
+    margin: 0;
     font: 600 clamp(56px, 4.6vw, 88px)/1 'Inter', sans-serif;
     letter-spacing: -.04em;
     font-variant-numeric: tabular-nums;
@@ -229,6 +230,7 @@
 
   .dps-eb .dps-price {
     color: #5c5c58;
+    font-weight: 600;
   }
 
   .dps-msrp {
@@ -294,7 +296,7 @@
   .dps-note {
     margin: 0;
     font: 400 13px/20px 'Inter', sans-serif;
-    color: rgb(242 242 242 / .45);
+    color: rgb(242 242 242 / .6);
   }
 
   @media (max-width: 1199px) {
@@ -311,16 +313,16 @@
     .dps-c {
       width: calc(100% - 48px);
     }
+
+    .dps-h {
+      font-size: clamp(36px, 4.6vw, 44px);
+      line-height: 1.2;
+    }
   }
 
   @media (max-width: 767px) {
     .dps-sec {
       padding: 24px 0 96px;
-    }
-
-    .dps-h {
-      font-size: 34px;
-      line-height: 40px;
     }
 
     .dps-h span {
@@ -334,12 +336,12 @@
 
     .dps-media {
       min-height: 0;
-      aspect-ratio: 1 / .82;
+      aspect-ratio: 4 / 3;
       border-radius: 20px;
     }
 
     .dps-media img {
-      width: 66%;
+      object-position: 58% 50%;
     }
 
     .dps-cards {
