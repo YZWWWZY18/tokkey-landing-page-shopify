@@ -1,7 +1,9 @@
 {% doc %}
-  Renders the "Local AI. Just plug in." section ported from the prototype homepage (.nx-sec): a
-  headline over one comparison image (setup without Tokkey vs. with Tokkey). Below 1024px the image
-  is shown as two stacked crops, one per half, so each stays readable.
+  Renders the "Local AI. Just plug in." section: a live comparison of setting up local AI without Tokkey and
+  with it. The "Without" panel is HTML over a canvas: setup requests flow along the pipeline as dots and jam
+  at "Choose a model", errors pop up, and a setup clock keeps running. The "With" panel is the right half of
+  the comparison image (tk-plug-compare.webp) with its steps, checks and cable lit in sequence.
+  Below 1024px the panels stack. Behaviour lives in assets/tokkey-plug-in.js.
 
   @example
   {% render 'tokkey-plug-in' %}
@@ -11,20 +13,81 @@
 
 <section class="nx-sec" id="plsec" aria-label="Local AI, just plug in">
   <div class="nx-c">
-    <h2 class="nx-h"><span>Local AI.</span> <b>Just plug in<i>.</i></b></h2>
-    <figure class="nx-fig nx-pl">
-      <img src="{{ compare_url }}" width="1702" height="747" loading="lazy" decoding="async" alt="Without Tokkey you install a runtime, install packages, configure settings, choose a model by trial and error, then configure your workflow and reconnect tools, and start again on another computer. With Tokkey: plug in, automatic detection, recommended setup, ready to run. Model, runtime and tools are ready.">
-      {%- comment -%} Small screens: the same image cropped to its "without" and "with" halves {%- endcomment -%}
-      <div class="nx-mob" aria-hidden="true">
-        <div class="nx-crop"><img src="{{ compare_url }}" width="1702" height="747" alt="" loading="lazy" style="width:237.7%;margin-left:0%"></div>
-        <div class="nx-crop"><img src="{{ compare_url }}" width="1702" height="747" alt="" loading="lazy" style="width:174%;margin-left:-74%"></div>
+    <h2 class="nx-h" data-tk-words><span>Local AI.</span> <b>Just plug in<i>.</i></b></h2>
+    <tokkey-plug-in class="pi-grid">
+      <div class="pi-wo" data-tk-reveal>
+        <canvas class="pi-jam" aria-hidden="true"></canvas>
+        <div class="pi-in" aria-hidden="true">
+          <h3 class="pi-t">Without Tokkey</h3>
+          <p class="pi-s">You connect and configure every layer.</p>
+
+          <div class="pi-row">
+            <div class="pi-n" data-node>
+              <small>Runtime</small><b>Install runtime</b>
+              <span class="pi-bar"><i></i></span>
+            </div>
+            <div class="pi-n" data-node>
+              <small>Dependencies</small><b>Install packages</b>
+              <em class="pi-err">version conflict</em>
+            </div>
+            <div class="pi-n" data-node>
+              <small>Environment</small><b>Configure settings</b>
+              <em class="pi-err">PATH not set</em>
+            </div>
+          </div>
+
+          <div class="pi-mid">
+            <div class="pi-n pi-pick" data-node data-jam>
+              <b>Choose a model</b>
+              <small class="pi-try">Memory · speed · quality</small>
+              <span class="pi-q">queue <b class="pi-qn">0</b></span>
+            </div>
+            <div class="pi-fails">
+              <span class="pi-f" data-fail><b>Too small</b><small>Poor quality</small></span>
+              <span class="pi-f" data-fail><b>Out of memory</b><small>Try a smaller model</small></span>
+              <span class="pi-f" data-fail><b>Too large</b><small>Takes longer to run</small></span>
+            </div>
+            <span class="pi-loop">↺ Try another model</span>
+          </div>
+
+          <div class="pi-row pi-row--end">
+            <div class="pi-n" data-node><b>Configure workflow</b><small>Agents &amp; workflow settings</small></div>
+            <div class="pi-n" data-node><b>Reconnect tools</b><small>Apps, MCP &amp; integrations</small></div>
+          </div>
+
+          <div class="pi-foot">
+            <span>↻ Another computer? Start again.</span>
+            <span class="pi-clock">Setup time <b>0h 00m</b></span>
+          </div>
+        </div>
+        <p class="pi-sr">Without Tokkey you install a runtime, install packages, configure settings, choose a model by trial and error, then configure your workflow and reconnect tools, and start again on another computer.</p>
       </div>
-    </figure>
+
+      <div class="pi-wi" data-tk-reveal>
+        <div class="pi-crop">
+          <img src="{{ compare_url }}" width="1702" height="747" loading="lazy" decoding="async" alt="With Tokkey: plug in, automatic detection, recommended setup, ready to run. Model, runtime and tools are ready.">
+        </div>
+        {%- comment -%} Overlays sit on the 977 × 747 crop; positions are percentages of it {%- endcomment -%}
+        <i class="pi-step" style="--i:0;left:6.5%;top:25%;width:13.8%;height:12%"></i>
+        <i class="pi-step" style="--i:1;left:26.5%;top:25%;width:17%;height:12%"></i>
+        <i class="pi-step" style="--i:2;left:49.5%;top:25%;width:21.5%;height:12%"></i>
+        <i class="pi-step" style="--i:3;left:76.8%;top:25%;width:16%;height:12%"></i>
+        <i class="pi-check" style="--i:0;left:42.3%;top:62.1%"></i>
+        <i class="pi-check" style="--i:1;left:42.3%;top:66.9%"></i>
+        <i class="pi-check" style="--i:2;left:42.3%;top:71.7%"></i>
+        <svg class="pi-wire" viewBox="0 0 977 747" preserveAspectRatio="none" aria-hidden="true">
+          <path pathLength="100" d="M258 568 V582 Q258 590 266 590 H660"/>
+        </svg>
+        <i class="pi-glow" style="left:67.6%;top:79%"></i>
+        <span class="pi-time"><b>0:30</b> to ready</span>
+      </div>
+    </tokkey-plug-in>
   </div>
 </section>
 
+<script src="{{ 'tokkey-plug-in.js' | asset_url }}" defer></script>
+
 {% stylesheet %}
-  /* Plug-in comparison (prototype .nx-sec): headline plus one full-width comparison image */
   .nx-sec {
     position: relative;
     color: #f2f2f2;
@@ -54,31 +117,431 @@
     color: #4abe18;
   }
 
-  .nx-fig {
+  /* Two panels at the proportions of the comparison image: 725 : 977 */
+  .pi-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 725fr) minmax(0, 977fr);
+    gap: 1.4%;
+    margin-top: 56px;
+  }
+
+  .pi-wo,
+  .pi-wi {
     position: relative;
-    margin: 56px 0 0;
+    border-radius: 22px;
+    overflow: hidden;
   }
 
-  /* Feather the image edges into the black page */
-  .nx-fig img {
+  /* Without: cold, cluttered, red-tinged when it jams */
+  .pi-wo {
+    border: 1px solid #2a2a2d;
+    background: #050505;
+    container-type: inline-size;
+  }
+
+  .pi-wo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(60% 40% at 45% 52%, rgb(255 70 60 / 0.16), transparent 70%);
+    opacity: var(--pi-heat, 0);
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+
+  .pi-jam {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .pi-in {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 5.5cqw 5cqw 4cqw;
+    box-sizing: border-box;
+    font-family: Inter, -apple-system, sans-serif;
+  }
+
+  .pi-t {
+    margin: 0;
+    font-size: clamp(22px, 4.6cqw, 34px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+
+  .pi-s {
+    margin: 0.6cqw 0 0;
+    font-size: clamp(13px, 2.4cqw, 18px);
+    color: #8b8b8b;
+  }
+
+  .pi-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3.2cqw;
+    margin-top: 5cqw;
+  }
+
+  .pi-row--end {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline: 6cqw;
+    margin-top: 6cqw;
+  }
+
+  .pi-n {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5cqw;
+    padding: 1.9cqw 2.2cqw;
+    border: 1px solid #333338;
+    border-radius: 10px;
+    background: #0e0e10;
+    font-size: clamp(11px, 2.05cqw, 15px);
+    color: #e9e9e9;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .pi-n small {
+    font: 500 clamp(8px, 1.3cqw, 10px)/1.2 'Geist Mono', ui-monospace, monospace;
+    letter-spacing: 0.06em;
+    color: #777;
+  }
+
+  .pi-n:not(:has(small:first-child)) small {
+    font: 400 clamp(9px, 1.5cqw, 11px)/1.2 Inter, sans-serif;
+    letter-spacing: 0;
+  }
+
+  .pi-n b {
+    font-weight: 500;
+  }
+
+  .pi-n.is-busy {
+    border-color: #6b5a2e;
+    box-shadow: 0 0 0 3px rgb(242 166 90 / 0.08);
+  }
+
+  .pi-n.is-bad {
+    border-color: #8c3a35;
+    box-shadow: 0 0 0 3px rgb(255 80 70 / 0.1);
+    animation: pi-shake 0.42s ease;
+  }
+
+  @keyframes pi-shake {
+    20%, 60% { translate: -3px 0; }
+    40%, 80% { translate: 3px 0; }
+  }
+
+  /* Install progress that keeps stalling */
+  .pi-bar {
+    height: 3px;
+    margin-top: 0.8cqw;
+    border-radius: 3px;
+    background: #222;
+    overflow: hidden;
+  }
+
+  .pi-bar i {
     display: block;
-    width: 104.74%;
+    width: var(--pi-p, 0%);
+    height: 100%;
+    background: #9a7b3d;
+    transition: width 0.25s linear;
+  }
+
+  .pi-err {
+    position: absolute;
+    inset-inline-end: 1.2cqw;
+    inset-block-start: -1.2cqw;
+    padding: 0.4cqw 1cqw;
+    border-radius: 99px;
+    background: #3a1412;
+    border: 1px solid #7a2c27;
+    font: 500 clamp(8px, 1.3cqw, 10px)/1.3 'Geist Mono', ui-monospace, monospace;
+    font-style: normal;
+    color: #ff9a8f;
+    opacity: 0;
+    scale: 0.8;
+    transition: opacity 0.25s ease, scale 0.25s ease;
+    white-space: nowrap;
+  }
+
+  .pi-n.is-bad .pi-err {
+    opacity: 1;
+    scale: 1;
+  }
+  /* The bottleneck: requests pile up at "Choose a model" */
+  .pi-mid {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 3.6cqw;
+    margin-top: 6.5cqw;
+  }
+
+  .pi-pick {
+    width: 50%;
+    border-color: #4a4a50;
+  }
+
+  .pi-pick.is-jam {
+    border-color: #a8443d;
+    box-shadow: 0 0 0 4px rgb(255 80 70 / 0.12), 0 0 40px -6px rgb(255 80 70 / 0.5);
+  }
+
+  .pi-q {
+    position: absolute;
+    inset-inline-end: 2cqw;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    font: 500 clamp(9px, 1.4cqw, 11px)/1 'Geist Mono', ui-monospace, monospace;
+    color: #777;
+  }
+
+  .pi-q b {
+    display: inline-block;
+    min-width: 1.6em;
+    font-weight: 600;
+    text-align: end;
+    color: #ff8a7d;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pi-fails {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3.2cqw;
+    width: 100%;
+  }
+
+  .pi-f {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4cqw;
+    padding: 1.7cqw 2.2cqw;
+    border: 1px dashed #333;
+    border-radius: 10px;
+    font-size: clamp(10px, 1.85cqw, 14px);
+    color: #9a9a9a;
+    transition: border-color 0.3s ease, color 0.3s ease, background-color 0.3s ease;
+  }
+
+  .pi-f b {
+    font-weight: 500;
+  }
+
+  .pi-f b::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-inline-end: 0.8cqw;
+    border-radius: 50%;
+    background: #555;
+    vertical-align: 0.1em;
+    transition: background-color 0.3s ease;
+  }
+
+  .pi-f small {
+    font-size: 0.82em;
+    color: #666;
+  }
+
+  .pi-f.is-on {
+    border: 1px solid #7a2c27;
+    background: #1a0b0a;
+    color: #ffb1a8;
+  }
+
+  .pi-f.is-on b::before {
+    background: #ff5a4c;
+    box-shadow: 0 0 8px #ff5a4c;
+  }
+
+  .pi-loop {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: -3cqw;
+    font-size: clamp(9px, 1.4cqw, 11px);
+    color: #666;
+  }
+
+  .pi-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 3cqw;
+    border-top: 1px solid #1f1f22;
+    font-size: clamp(11px, 2cqw, 15px);
+    color: #bbb;
+  }
+
+  .pi-clock {
+    font: 500 clamp(10px, 1.7cqw, 13px)/1 'Geist Mono', ui-monospace, monospace;
+    color: #777;
+  }
+
+  .pi-clock b {
+    font-weight: 600;
+    color: #ff8a7d;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pi-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* With: the image's right half, lit step by step */
+  .pi-wi {
+    --pi-on: 0;
+    aspect-ratio: 977 / 747;
+    background: #0c0c0d;
+  }
+
+  .pi-crop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .pi-crop img {
+    position: absolute;
+    top: 0;
+    left: -74.2%;
+    width: 174.2%;
     max-width: none;
-    height: auto;
-    margin-left: -2.37%;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.2%, #000 97.8%, transparent), linear-gradient(180deg, transparent, #000 4%, #000 96%, transparent);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(90deg, transparent, #000 2.2%, #000 97.8%, transparent), linear-gradient(180deg, transparent, #000 4%, #000 96%, transparent);
-    mask-composite: intersect;
+    height: 100%;
   }
 
-  .nx-pl img {
-    width: 100.8%;
-    margin-left: -.4%;
+  .pi-step {
+    position: absolute;
+    border-radius: 12px;
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.12), transparent);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+    opacity: 0;
+    scale: 0.94;
+    transition: opacity 0.35s ease, scale 0.45s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .nx-mob {
-    display: none;
+  .pi-step.is-on {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .pi-step.is-past {
+    opacity: 0.35;
+    scale: 1;
+  }
+
+  .pi-check {
+    position: absolute;
+    width: 2.6%;
+    aspect-ratio: 1;
+    margin: -0.2% 0 0 -0.2%;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 rgb(74 190 24 / 0.7);
+    opacity: 0;
+  }
+
+  .pi-check.is-on {
+    opacity: 1;
+    animation: pi-ping 0.9s ease-out;
+  }
+
+  @keyframes pi-ping {
+    from { box-shadow: 0 0 0 0 rgb(74 190 24 / 0.8); background: rgb(74 190 24 / 0.35); }
+    to { box-shadow: 0 0 0 14px rgb(74 190 24 / 0); background: transparent; }
+  }
+
+  .pi-wire {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .pi-wire path {
+    fill: none;
+    stroke: #8cff5a;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 18 100;
+    stroke-dashoffset: 18;
+    filter: drop-shadow(0 0 6px #4abe18);
+    opacity: 0;
+  }
+
+  .pi-wi.is-live .pi-wire path {
+    opacity: 1;
+    animation: pi-flow 1.6s linear infinite;
+  }
+
+  @keyframes pi-flow {
+    to { stroke-dashoffset: -100; }
+  }
+
+  .pi-glow {
+    position: absolute;
+    width: 9%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(140 255 90 / 0.55), transparent);
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    pointer-events: none;
+  }
+
+  .pi-wi.is-live .pi-glow {
+    opacity: 1;
+    animation: pi-breathe 2.2s ease-in-out infinite;
+  }
+
+  @keyframes pi-breathe {
+    50% { scale: 1.35; opacity: 0.6; }
+  }
+
+  .pi-time {
+    position: absolute;
+    inset-inline-start: 5%;
+    inset-block-end: 5%;
+    padding: 8px 14px;
+    border: 1px solid rgb(74 190 24 / 0.4);
+    border-radius: 99px;
+    background: rgb(8 20 4 / 0.75);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    font: 500 13px/1 'Geist Mono', ui-monospace, monospace;
+    color: #cfe9c2;
+    opacity: 0;
+    translate: 0 8px;
+    transition: opacity 0.5s ease, translate 0.5s ease;
+  }
+
+  .pi-time b {
+    color: #8cff5a;
+    font-weight: 600;
+  }
+
+  .pi-wi.is-live .pi-time {
+    opacity: 1;
+    translate: none;
   }
 
   @media (max-width: 1023px) {
@@ -91,28 +554,32 @@
       padding: 0 16px;
     }
 
-    .nx-fig {
+    .pi-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
       margin-top: 28px;
     }
 
-    .nx-fig > img {
-      display: none;
+    .pi-wo,
+    .pi-wi {
+      border-radius: 18px;
     }
 
-    .nx-mob {
-      display: grid;
-      gap: 12px;
+    .pi-wo {
+      aspect-ratio: 725 / 800;
     }
 
-    .nx-crop {
-      overflow: hidden;
-      border-radius: 20px;
+    .pi-time {
+      font-size: 11px;
     }
+  }
 
-    .nx-crop img {
-      display: block;
-      max-width: none;
-      height: auto;
+  @media (prefers-reduced-motion: reduce) {
+    .pi-n.is-bad,
+    .pi-check.is-on,
+    .pi-wi.is-live .pi-wire path,
+    .pi-wi.is-live .pi-glow {
+      animation: none;
     }
   }
 {% endstylesheet %}

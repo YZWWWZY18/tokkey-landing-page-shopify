@@ -4,6 +4,8 @@
  * swaps the visible set; on desktop the section pins and scrolling past its midpoint switches to 48GB.
  * Below 1024px the same fan is scaled down onto the left of the laptop, with its horizontal step tightened.
  * While visible, the front card rotates to the back every second until the visitor interacts.
+ * Hovering draws a card out of the deck: it rises, grows and tilts toward the pointer under a foil sheen while the
+ * cards in front of it step aside; clicking turns it over to its specs. A card dealt to the front gets a flash.
  */
 class TokkeyBiggerModels extends HTMLElement {
   /** Figma geometry: 16GB = 3 cards stepped 170/80 from (179,400); 48GB = 5 cards stepped 100/40 from (181,400) */
@@ -106,13 +108,37 @@ class TokkeyBiggerModels extends HTMLElement {
     clearTimeout(this.scrollCheck);
   }
 
-  /** Hover lifts a card; click / Enter brings it to the front, or flips the front card to its specs */
+  /** Hover draws a card; click / Enter brings it to the front, or flips the front card to its specs */
   bindCards(signal) {
+    const tilt = !this.reducedMotion && matchMedia('(hover: hover) and (pointer: fine)').matches;
     for (const [key, card] of Object.entries(this.cards)) {
+      if (tilt) {
+        card.addEventListener(
+          'pointermove',
+          (event) => {
+            const r = card.getBoundingClientRect();
+            const px = Math.min(1, Math.max(0, (event.clientX - r.left) / r.width));
+            const py = Math.min(1, Math.max(0, (event.clientY - r.top) / r.height));
+            card.style.setProperty('--ry', `${((px - 0.5) * 22).toFixed(2)}deg`);
+            card.style.setProperty('--rx', `${((0.5 - py) * 18).toFixed(2)}deg`);
+            card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+            card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+          },
+          { signal }
+        );
+        card.addEventListener(
+          'pointerleave',
+          () => {
+            for (const v of ['--rx', '--ry', '--mx', '--my']) card.style.removeProperty(v);
+          },
+          { signal }
+        );
+      }
       card.addEventListener(
         'mouseenter',
         () => {
-          if (card.classList.contains('s2off')) return;
+          // Touch screens fire mouseenter on tap; drawing a card there would leave it stuck over the flipped one
+          if (card.classList.contains('s2off') || !matchMedia('(hover: hover)').matches) return;
           this.hovered = key;
           this.place();
         },
@@ -197,6 +223,13 @@ class TokkeyBiggerModels extends HTMLElement {
   place() {
     const set = TokkeyBiggerModels.SETS[this.current];
     const order = this.sequence();
+    const drawn = this.hovered ? order.indexOf(this.hovered) : -1;
+    const front = order[order.length - 1];
+    if (front !== this.lastFront) {
+      this.lastFront = front;
+      this.deal(this.cards[front]);
+    }
+    this.deck.classList.toggle('s2-drawing', drawn > -1);
     for (const [key, card] of Object.entries(this.cards)) {
       const i = order.indexOf(key);
       if (i < 0) {
@@ -209,16 +242,17 @@ class TokkeyBiggerModels extends HTMLElement {
       }
       const x = set.x + set.dx * i;
       const y = set.y + set.dy * i;
-      const lift = this.hovered === key ? -28 : 0;
-      const front = i === order.length - 1;
+      // Cards in front of the drawn one slide away so it shows whole; the lift itself happens inside the card
+      const aside = drawn > -1 && i > drawn ? 1 : 0;
+      const isFront = i === order.length - 1;
       this.lastPos[key] = { x, y };
       card.classList.remove('s2off');
       card.classList.toggle('s2hov', this.hovered === key);
-      card.classList.toggle('s2open', front && this.open);
+      card.classList.toggle('s2open', isFront && this.open);
       card.tabIndex = 0;
-      card.setAttribute('aria-expanded', String(front && this.open));
-      card.style.zIndex = String(i + 1);
-      card.style.transform = this.transformAt(x, y + lift);
+      card.setAttribute('aria-expanded', String(isFront && this.open));
+      card.style.zIndex = String(this.hovered === key ? 50 : i + 1);
+      card.style.transform = this.transformAt(x + aside * 90, y + aside * 36);
     }
     this.classList.toggle('lit', this.hovered !== null || this.pulse);
   }
@@ -234,6 +268,16 @@ class TokkeyBiggerModels extends HTMLElement {
     const left = MOBILE.inset + (x - SETS[0].x) * MOBILE.spread * s;
     const top = (this.deck.clientHeight - (CARD + FAN.y) * s) / 2 + (y - SETS[0].y) * s;
     return `translate(${left}px,${top}px) scale(${s})`;
+  }
+
+  /** Flash across a card that has just come to the front */
+  deal(card) {
+    if (!card || this.reducedMotion) return;
+    card.classList.remove('s2deal');
+    void card.offsetWidth;
+    card.classList.add('s2deal');
+    clearTimeout(card.dealTimer);
+    card.dealTimer = setTimeout(() => card.classList.remove('s2deal'), 900);
   }
 
   /** Switch between the 16GB (0) and 48GB (1) sets */
