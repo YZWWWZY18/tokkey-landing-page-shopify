@@ -1,6 +1,6 @@
 {% doc %}
   Renders the "One prompt. A whole game." case: a workbench window where the local 125B-class model takes a
-  one-line prompt, streams the real source of the "Lantern Rise" game (assets/tokkey-lantern-rise.js) with
+  one-line prompt, streams the real source of the "Lantern Rise" game (snippets/tokkey-lantern-rise-source.liquid) with
   live line and token counters, then hands over a playable build in the right pane. Below it, a
   cloud-vs-local comparison. Sits between the "Bigger models" section and the features section.
   Behaviour lives in assets/tokkey-local-build.js.
@@ -12,17 +12,19 @@
 {%- comment -%}
   The game runs in an iframe so its window-sized canvas, key handling and storage stay isolated from the page.
   Arrow and space keys are kept inside the frame; Escape is forwarded so it closes full screen.
+  The game source is appended as an inline script by assets/tokkey-local-build.js.
 {%- endcomment -%}
 {%- capture lb_game_doc -%}
   <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <style>html,body{margin:0;height:100%;overflow:hidden;background:#120f1f}canvas{display:block;width:100%;height:100%;touch-action:none}</style></head>
   <body><canvas id="c"></canvas>
   <script>addEventListener('keydown',function(e){if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].indexOf(e.code)>-1)e.preventDefault();if(e.key==='Escape')parent.document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))});</script>
-  <script src="{{ 'tokkey-lantern-rise.js' | asset_url }}" defer></script></body></html>
+  </body></html>
 {%- endcapture -%}
 
 <section class="lb-sec" id="lbsec" aria-labelledby="lb-title">
-  <tokkey-local-build class="lb-c" data-src="{{ 'tokkey-lantern-rise.js' | asset_url }}" data-game="{{ lb_game_doc | escape }}">
+  <tokkey-local-build class="lb-c" data-game="{{ lb_game_doc | escape }}">
+    <script type="text/plain" data-lb-source>{% render 'tokkey-lantern-rise-source' %}</script>
     <div class="lb-aura" aria-hidden="true"></div>
 
     <header class="lb-head">
@@ -32,7 +34,7 @@
     </header>
 
     <dl class="lb-stats">
-      <div data-tk-reveal><dt>Lines of code</dt><dd><span data-tk-count="1546" data-tk-dur="2200">0</span></dd></div>
+      <div data-tk-reveal><dt>Lines of code</dt><dd><span data-tk-count="1547" data-tk-dur="2200">0</span></dd></div>
       <div data-tk-reveal><dt>Tokens generated</dt><dd>≈<span data-tk-count="12" data-tk-dur="1800">0</span>K</dd></div>
       <div data-tk-reveal><dt>Cloud calls</dt><dd class="lb-g">0</dd></div>
       <div data-tk-reveal><dt>Token cost</dt><dd class="lb-g">$0.00</dd></div>
@@ -86,8 +88,8 @@
           <div class="lb-play-bar">
             <span class="lb-ready"><i></i>Playable build · runs right here</span>
             <span class="lb-actions">
-              <button class="lb-btn" type="button" data-lb-replay>↻ Watch it build</button>
-              <button class="lb-btn lb-btn--main" type="button" data-lb-full>Play full screen ↗</button>
+              <button class="lb-btn" type="button" data-lb-replay><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Watch it build</button>
+              <button class="lb-btn lb-btn--main" type="button" data-lb-full>Play full screen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </span>
           </div>
         </div>
@@ -636,12 +638,24 @@
     animation: none;
   }
 
-  .lb-win[data-state='done'] .lb-blueprint {
+  /* Hidden once the game is in the pane; shows again on phones while the game is unloaded off screen */
+  .lb-play:has(.lb-game) .lb-blueprint {
     opacity: 0;
     pointer-events: none;
   }
 
+  .lb-win[data-state='done'] .lb-blueprint {
+    cursor: pointer;
+  }
+
+  .lb-win[data-state='done'] .lb-spin {
+    animation: none;
+    border-color: var(--lb-g);
+  }
+
   .lb-game {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
@@ -700,6 +714,10 @@
   }
 
   .lb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     height: 36px;
     padding: 0 14px;
     border: 1px solid rgb(255 255 255 / 0.14);
@@ -710,6 +728,13 @@
     cursor: pointer;
     white-space: nowrap;
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* SVG icons instead of ↻ / ↗ characters, which iOS draws as emoji */
+  .lb-btn svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
   }
 
   .lb-btn:hover {

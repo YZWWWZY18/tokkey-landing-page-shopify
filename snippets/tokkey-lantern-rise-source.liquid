@@ -1,7 +1,12 @@
+{%- comment -%}
+  Source of the "Lantern Rise" game. Kept as a snippet, not an asset, because Shopify minifies JS assets and
+  the local-build case streams this exact source line by line. Rendered once as plain text by
+  snippets/tokkey-local-build.liquid; assets/tokkey-local-build.js runs it inside the game iframe.
+{%- endcomment -%}
+{%- raw -%}
 /**
- * "Lantern Rise": canvas mini-game played inside the "CREATE & BUILD" card of the
- * "Everyday AI tasks" gallery. It runs in an iframe (see snippets/tokkey-everyday-tasks.liquid),
- * so window size, keyboard and storage stay scoped to the game frame.
+ * "Lantern Rise": canvas mini-game shown in the "One prompt. A whole game." case. It runs in an iframe
+ * (see snippets/tokkey-local-build.liquid), so window size, keyboard and storage stay scoped to the game frame.
  */
 // --- CONSTANTS & PALETTE ---
 const PAL = {
@@ -114,7 +119,8 @@ function playSound(type) {
 
 // --- INITIALIZATION ---
 function resize() {
-  DPR = window.devicePixelRatio || 1;
+  // Capped at 2: a 3x canvas costs a lot of memory on phones for no visible gain
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
   const cssW = window.innerWidth;
   const cssH = window.innerHeight;
   // The tighter side sets the scale; the other side gets extra room
@@ -171,7 +177,8 @@ function generateMotes() {
   }
 }
 
-window.addEventListener('resize', resize);
+// Observing the root catches the frame's real size even when it gets layout after this script runs (iOS)
+new ResizeObserver(resize).observe(document.documentElement);
 resize();
 
 // --- INPUT HANDLING ---
@@ -1544,3 +1551,4 @@ requestAnimationFrame(loop);
 
 // Helper
 function lerp(a, b, t) { return a + (b - a) * t; }
+{%- endraw -%}

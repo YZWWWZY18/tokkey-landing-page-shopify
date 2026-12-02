@@ -1,8 +1,9 @@
 /**
  * "One prompt. A whole game." (snippets/tokkey-local-build.liquid). When the workbench scrolls into view it
- * types the prompt, ticks off the build steps and streams the real game source (data-src) with live line and
- * token counters, then loads the playable game (data-game, an iframe document) into the right pane.
+ * types the prompt, ticks off the build steps and streams the real game source ([data-lb-source]) with live line
+ * and token counters, then loads the playable game (data-game, an iframe document) into the right pane.
  * "Watch it build" replays the sequence; "Play full screen" opens the game over the viewport.
+ * On narrow screens the game unloads while the workbench is off screen and reloads on return, keeping memory low.
  */
 class TokkeyLocalBuild extends HTMLElement {
   /** Length of the code stream in ms */
@@ -25,13 +26,16 @@ class TokkeyLocalBuild extends HTMLElement {
     this.steps = [...this.querySelectorAll('.lb-steps li')];
     this.wrap = this.querySelector('.lb-game-wrap');
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.source = fetch(this.dataset.src).then((r) => r.text()).catch(() => '');
+    /** Desktop keeps the game loaded; phones only while the workbench is near the viewport */
+    this.inline = matchMedia('(min-width: 1024px)');
+    this.source = Promise.resolve(this.querySelector('[data-lb-source]')?.textContent.trim() ?? '');
 
     this.controller = new AbortController();
     const { signal } = this.controller;
     this.querySelector('[data-lb-replay]')?.addEventListener('click', () => this.run(true), { signal });
     this.querySelector('[data-lb-full]')?.addEventListener('click', () => this.openGame(), { signal });
     this.querySelector('[data-lb-close]')?.addEventListener('click', () => this.closeGame(), { signal });
+    this.querySelector('.lb-blueprint')?.addEventListener('click', () => this.win.dataset.state === 'done' && this.openGame(), { signal });
     document.addEventListener('keydown', (e) => e.key === 'Escape' && this.closeGame(), { signal });
     document.addEventListener('fullscreenchange', () => !document.fullscreenElement && this.closeGame(), { signal });
 
@@ -44,11 +48,24 @@ class TokkeyLocalBuild extends HTMLElement {
       { threshold: 0.35 }
     );
     this.io.observe(this.win);
+
+    this.visibility = new IntersectionObserver(([entry]) => this.toggleGame(entry.isIntersecting), {
+      rootMargin: '200px 0px',
+    });
+    this.visibility.observe(this.win);
+  }
+
+  /** Phones: frees the game's memory off screen and brings it back once the build is done and in view */
+  toggleGame(visible) {
+    if (this.inline.matches || this.wrap.classList.contains('is-full')) return;
+    if (!visible) this.wrap.querySelector('iframe')?.remove();
+    else if (this.win.dataset.state === 'done') this.loadGame();
   }
 
   disconnectedCallback() {
     this.controller?.abort();
     this.io?.disconnect();
+    this.visibility?.disconnect();
     cancelAnimationFrame(this.raf);
   }
 
@@ -171,12 +188,13 @@ class TokkeyLocalBuild extends HTMLElement {
     this.setState('done');
   }
 
-  loadGame() {
+  async loadGame() {
     if (this.wrap.querySelector('iframe')) return;
     const frame = document.createElement('iframe');
     frame.className = 'lb-game';
     frame.title = 'Lantern Rise, a playable mini-game written by a local model';
-    frame.srcdoc = this.dataset.game;
+    // The game runs from the same source that was streamed
+    frame.srcdoc = this.dataset.game.replace('</body>', `<script>${await this.source}</script></body>`);
     this.wrap.prepend(frame);
   }
 
@@ -194,6 +212,7 @@ class TokkeyLocalBuild extends HTMLElement {
       this.finish();
     }
     if (this.wrap.classList.contains('is-full')) return;
+    await this.loadGame();
     this.wrap.classList.add('is-full');
     this.wrap.querySelector('iframe')?.focus();
     const request = this.wrap.requestFullscreen || this.wrap.webkitRequestFullscreen;
