@@ -1,0 +1,141 @@
+{% doc %}
+  Renders the part of the homepage that opens the key after "Run bigger AI models on the memory you
+  already have": the anatomy photo with its parts, the scheduling-die block diagram with its three jobs,
+  and the measured memory-budget switch (RGE 1.0 / 0.5). Render it right after tokkey-coordinated-ai;
+  it carries no section headline of its own above that one, only the inside-the-key line.
+  Styles live in assets/tokkey-hardware.css; behaviour in assets/tokkey-hardware.js.
+
+  @example
+  {% render 'tokkey-hw-inside' %}
+{% enddoc %}
+
+<section class="hw hw-inside" aria-labelledby="hw-inside-title">
+  <div class="hw-c">
+    <h2 class="hw-h" id="hw-inside-title" data-tk-words>
+      <span>The</span> <span>key</span>
+      <span class="hw-obj hw-obj--chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><g fill="#8a8a90"><rect x="7" y="2" width="1.6" height="3" rx=".5"/><rect x="11.2" y="2" width="1.6" height="3" rx=".5"/><rect x="15.4" y="2" width="1.6" height="3" rx=".5"/><rect x="7" y="19" width="1.6" height="3" rx=".5"/><rect x="11.2" y="19" width="1.6" height="3" rx=".5"/><rect x="15.4" y="19" width="1.6" height="3" rx=".5"/><rect x="2" y="7" width="3" height="1.6" rx=".5"/><rect x="2" y="11.2" width="3" height="1.6" rx=".5"/><rect x="2" y="15.4" width="3" height="1.6" rx=".5"/><rect x="19" y="7" width="3" height="1.6" rx=".5"/><rect x="19" y="11.2" width="3" height="1.6" rx=".5"/><rect x="19" y="15.4" width="3" height="1.6" rx=".5"/></g><rect x="5" y="5" width="14" height="14" rx="2.4" fill="#26272b" stroke="rgba(255,255,255,.35)"/><rect x="8.5" y="8.5" width="7" height="7" rx="1.2" fill="#4abe18"/></svg>DIE</span>
+      <span>is</span> <b>the</b> <b>scheduler</b><i class="hw-dot">.</i>
+    </h2>
+    <p class="hw-lede" data-tk-reveal>Your Mac's chip still does the math. The die inside Tokkey decides which experts sit in memory, which wait on the SSD, and what has to arrive before the next layer runs.</p>
+
+    <div class="hw-anatomy">
+      <figure class="hw-shot" data-tk-reveal data-tk-spot>
+        <div class="hw-shot__stage">
+          <img src="{{ 'tk-dp-key.webp' | asset_url }}" width="900" height="795" alt="Tokkey AI Key: an aluminum USB-C key with a transparent window over the scheduling die" loading="lazy" decoding="async">
+          <span class="hw-call hw-call--die" aria-hidden="true"><i></i>Scheduling die</span>
+          <span class="hw-call hw-call--shell" aria-hidden="true"><i></i>Aluminum shell</span>
+          <span class="hw-call hw-call--usb" aria-hidden="true"><i></i>USB-C · 1 W</span>
+        </div>
+        <figcaption><span>Tokkey AI Key</span><span class="hw-mono">17.5 × 13 × 13 mm · 4.8 g · fanless</span></figcaption>
+      </figure>
+
+      <div class="hw-parts" data-tk-reveal>
+        <h3 class="hw-parts__title">What's in the key. <span>No battery, no model storage, no added GPU.</span></h3>
+        <ul class="hw-partlist">
+          <li><h4>Scheduling die</h4><span class="hw-mono">Scheduler · prefetch · router</span><p>Predicts the next expert set, budgets what stays in memory, and starts the next prefetch.</p></li>
+          <li><h4>Operator library</h4><span class="hw-mono">Metal · 4-bit · affine</span><p>Kernels picked per phase: prefill or decode, bit-width, and whether the weights are already resident.</p></li>
+          <li><h4>USB-C</h4><span class="hw-mono">Bus power · 1 W</span><p>Works in Thunderbolt ports. No cable, no dock, no second power brick.</p></li>
+          <li><h4>Aluminum shell</h4><span class="hw-mono">CNC · 4.8 g</span><p>Fanless, because there is nothing on the key that needs cooling.</p></li>
+          <li><h4>Status light</h4><span class="hw-mono">No buttons</span><p>Power, ready and running. Everything else is set in the app.</p></li>
+        </ul>
+        <p class="hw-note"><b>Not inside:</b> model weights, a battery, a GPU, an NPU or extra RAM. The weights stay on your Mac's SSD.</p>
+      </div>
+    </div>
+
+    <div class="hw-sched">
+      <div class="hw-sched__head" data-tk-reveal>
+        <h3 class="hw-h3">What the die does on every token <span class="hw-tag hw-tag--green">Route → prefetch → reside</span></h3>
+      </div>
+
+      <figure class="hw-die hw-card" data-tk-reveal aria-labelledby="hw-die-cap">
+        <div class="hw-die__head"><span class="hw-mono">Functional block diagram</span><span class="hw-mono hw-dim">Not to scale</span></div>
+        <svg class="hw-die__svg" viewBox="0 18 760 378" role="img" aria-label="Scheduling die block diagram: token router, prefetch engine, memory scheduler, operator library and secure element, linked to the Mac's GPU, NPU, DRAM and SSD">
+          <defs>
+            <linearGradient id="hw-pkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26272b"/><stop offset="1" stop-color="#101114"/></linearGradient>
+            <linearGradient id="hw-block" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33353a"/><stop offset="1" stop-color="#24262a"/></linearGradient>
+          </defs>
+          <g fill="#4b4d53">
+            <rect x="118" y="44" width="5" height="12" rx="1.5"/><rect x="148" y="44" width="5" height="12" rx="1.5"/><rect x="178" y="44" width="5" height="12" rx="1.5"/><rect x="208" y="44" width="5" height="12" rx="1.5"/><rect x="238" y="44" width="5" height="12" rx="1.5"/>
+            <rect x="118" y="374" width="5" height="12" rx="1.5"/><rect x="148" y="374" width="5" height="12" rx="1.5"/><rect x="178" y="374" width="5" height="12" rx="1.5"/><rect x="208" y="374" width="5" height="12" rx="1.5"/><rect x="238" y="374" width="5" height="12" rx="1.5"/>
+            <rect x="64" y="96" width="12" height="5" rx="1.5"/><rect x="64" y="146" width="12" height="5" rx="1.5"/><rect x="64" y="196" width="12" height="5" rx="1.5"/><rect x="64" y="246" width="12" height="5" rx="1.5"/><rect x="64" y="296" width="12" height="5" rx="1.5"/>
+            <rect x="684" y="96" width="12" height="5" rx="1.5"/><rect x="684" y="146" width="12" height="5" rx="1.5"/><rect x="684" y="196" width="12" height="5" rx="1.5"/><rect x="684" y="246" width="12" height="5" rx="1.5"/><rect x="684" y="296" width="12" height="5" rx="1.5"/>
+          </g>
+          <rect x="76" y="56" width="608" height="318" rx="22" fill="url(#hw-pkg)" stroke="rgba(255,255,255,.16)"/>
+          <rect x="92" y="72" width="576" height="286" rx="15" fill="#0d0e10" stroke="rgba(255,255,255,.08)"/>
+          <g font-family="'Geist Mono','JetBrains Mono',monospace" letter-spacing=".08em">
+            <rect x="110" y="92" width="200" height="92" rx="10" fill="url(#hw-block)" stroke="rgba(255,255,255,.14)"/>
+            <text x="126" y="120" fill="#fff" font-size="13" font-weight="600">TOKEN ROUTER</text>
+            <text x="126" y="140" fill="rgba(255,255,255,.5)" font-size="10">READ EXPERT GATE</text>
+            <text x="126" y="156" fill="rgba(255,255,255,.5)" font-size="10">PREDICT NEXT SET</text>
+            <rect x="330" y="92" width="200" height="92" rx="10" fill="url(#hw-block)" stroke="rgba(255,255,255,.14)"/>
+            <text x="346" y="120" fill="#fff" font-size="13" font-weight="600">PREFETCH ENGINE</text>
+            <text x="346" y="140" fill="rgba(255,255,255,.5)" font-size="10">STREAM FROM SSD</text>
+            <text x="346" y="156" fill="rgba(255,255,255,.5)" font-size="10">COMPUTE ∥ I/O</text>
+            <rect x="550" y="92" width="100" height="92" rx="10" fill="url(#hw-block)" stroke="rgba(255,255,255,.14)"/>
+            <text x="564" y="120" fill="#fff" font-size="13" font-weight="600">SECURE</text>
+            <text x="564" y="140" fill="rgba(255,255,255,.5)" font-size="10">DEVICE ID</text>
+            <text x="564" y="156" fill="rgba(255,255,255,.5)" font-size="10">SECURE KEY</text>
+            <rect x="110" y="204" width="420" height="120" rx="10" fill="url(#hw-block)" stroke="rgba(255,255,255,.14)"/>
+            <text x="126" y="232" fill="#fff" font-size="13" font-weight="600">MEMORY SCHEDULER</text>
+            <text x="126" y="252" fill="rgba(255,255,255,.5)" font-size="10">BUDGETED RESIDENCY · EVICT BY REUSE</text>
+            <rect x="126" y="270" width="34" height="34" rx="4" fill="#9cf27a" opacity=".9"/><rect x="166" y="270" width="34" height="34" rx="4" fill="#9cf27a" opacity=".82"/><rect x="206" y="270" width="34" height="34" rx="4" fill="#9cf27a" opacity=".74"/><rect x="246" y="270" width="34" height="34" rx="4" fill="#9cf27a" opacity=".66"/><rect x="286" y="270" width="34" height="34" rx="4" fill="#9cf27a" opacity=".5"/><rect x="326" y="270" width="34" height="34" rx="4" fill="#9cf27a" opacity=".34"/><rect x="366" y="270" width="34" height="34" rx="4" fill="#3c3e44"/><rect x="406" y="270" width="34" height="34" rx="4" fill="#3c3e44"/><rect x="446" y="270" width="34" height="34" rx="4" fill="#3c3e44"/><rect x="486" y="270" width="34" height="34" rx="4" fill="#3c3e44"/>
+            <text x="126" y="318" fill="rgba(255,255,255,.42)" font-size="9">HOT · STAYS</text>
+            <text x="446" y="318" fill="rgba(255,255,255,.42)" font-size="9">COLD · SSD</text>
+            <rect x="550" y="204" width="100" height="120" rx="10" fill="url(#hw-block)" stroke="rgba(255,255,255,.14)"/>
+            <text x="562" y="232" fill="#fff" font-size="12" font-weight="600">OPERATORS</text>
+            <text x="562" y="250" fill="rgba(255,255,255,.5)" font-size="9">PHASE-AWARE</text>
+            <g fill="rgba(255,255,255,.35)"><rect x="562" y="266" width="16" height="16" rx="2"/><rect x="582" y="266" width="16" height="16" rx="2"/><rect x="602" y="266" width="16" height="16" rx="2"/><rect x="622" y="266" width="16" height="16" rx="2"/><rect x="562" y="288" width="16" height="16" rx="2"/><rect x="582" y="288" width="16" height="16" rx="2" fill="#9cf27a"/><rect x="602" y="288" width="16" height="16" rx="2"/><rect x="622" y="288" width="16" height="16" rx="2"/></g>
+            <text x="562" y="318" fill="rgba(255,255,255,.42)" font-size="9">METAL</text>
+            <rect x="110" y="338" width="540" height="1" fill="rgba(255,255,255,.1)"/>
+            <text x="110" y="356" fill="rgba(255,255,255,.4)" font-size="9">USB-C · 1 W</text>
+            <circle cx="648" cy="352" r="3" fill="#4abe18"/>
+          </g>
+          <g fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1.2"><path d="M76 130 H40 V80 H10"/><path d="M76 196 H40 V146 H10"/><path d="M76 262 H40 V212 H10"/></g>
+          <g fill="none" stroke="#4abe18" stroke-width="1.6" stroke-dasharray="6 8" opacity=".8">
+            <path d="M10 300 H40 V262 H76"><animate attributeName="stroke-dashoffset" from="28" to="0" dur="1.4s" repeatCount="indefinite"/></path>
+            <path d="M684 130 H730 V80 H750"><animate attributeName="stroke-dashoffset" from="28" to="0" dur="1.8s" repeatCount="indefinite"/></path>
+            <path d="M684 232 H730 V182 H750"><animate attributeName="stroke-dashoffset" from="28" to="0" dur="1.6s" repeatCount="indefinite"/></path>
+          </g>
+          <g font-family="'Geist Mono','JetBrains Mono',monospace" font-size="9" fill="rgba(255,255,255,.4)" letter-spacing=".08em">
+            <text x="10" y="66">HOST</text><text x="10" y="76">MAC</text>
+            <text x="716" y="66">GPU</text><text x="716" y="76">NPU</text>
+            <text x="716" y="168">DRAM</text><text x="716" y="178">SSD</text>
+          </g>
+        </svg>
+        <figcaption id="hw-die-cap" class="hw-die__cap"><span>One loop per token: route, prefetch, keep the hot experts, compute.</span><span class="hw-mono hw-dim">Illustrative</span></figcaption>
+      </figure>
+
+      <div class="hw-steps">
+        <article class="hw-step" data-tk-reveal>
+          <h4>Route <em>predict, reserve</em></h4>
+          <p>A sparse MoE uses a small slice of its parameters per token. The die reads the router and picks the next layer's experts before that layer runs.</p>
+        </article>
+        <article class="hw-step" data-tk-reveal>
+          <h4>Prefetch <em>compute ∥ I/O</em></h4>
+          <p>While the GPU works on layer N, layer N+1's experts stream in from the SSD. Compute and loading overlap instead of taking turns.</p>
+        </article>
+        <article class="hw-step" data-tk-reveal>
+          <h4>Reside <em>evict by reuse</em></h4>
+          <p>Hot experts stay, cold ones leave first. With less memory the model slows down gradually rather than stalling on page faults.</p>
+        </article>
+      </div>
+
+      <div class="hw-budget" data-tk-reveal>
+        <div class="hw-budget__head">
+          <div><span class="hw-mono hw-dim">Memory budget</span><p>Same model, same Mac, two memory budgets. Both runs measured.</p></div>
+          <div class="hw-seg" role="group" aria-label="Memory budget">
+            <button type="button" data-rge="1" aria-pressed="true">Full</button>
+            <button type="button" data-rge="0.5" aria-pressed="false">Half</button>
+          </div>
+        </div>
+        <div class="hw-budget__nums" aria-live="polite">
+          <div><span>Prefill</span><b><span data-rge-prefill>2,828</span><em>tok/s</em></b><i data-rge-prefill-sub>full budget</i></div>
+          <div><span>Decode</span><b><span data-rge-decode>114.0</span><em>tok/s</em></b><i data-rge-decode-sub>full budget</i></div>
+          <div><span>Prefill kept</span><b><span data-rge-kept>100</span><em>%</em></b><i data-rge-kept-sub>baseline</i></div>
+        </div>
+        <div class="hw-budget__bar" aria-hidden="true"><i data-rge-bar style="width:100%"></i></div>
+        <p class="hw-budget__note" data-rge-note>Full budget: every expert the run touched fits in memory. Apple M5 Pro, 48 GB, Qwen3.6-35B-A3B, 4-bit.</p>
+      </div>
+    </div>
+  </div>
+</section>

@@ -10,6 +10,7 @@
 {% endcomment %}
 
 <div class="tokkey-landing">
+  {{ 'tokkey-hardware.css' | asset_url | stylesheet_tag }}
   {%- comment -%} Fixed nav overlaid on the hero; it carries the Tokkey wordmark, so the hero images omit it. Kept outside .sec, whose container-type would trap the fixed positioning {%- endcomment -%}
   {% render 'tokkey-topnav' %}
   <main class="lp">
@@ -68,17 +69,22 @@
     {% render 'tokkey-local-build' %}
     {% render 'tokkey-features' %}
     {% render 'tokkey-film' %}
+    {% render 'tokkey-hw-footage' %}
     {% render 'tokkey-coordinated-ai' %}
+    {% render 'tokkey-hw-inside' %}
     {% render 'tokkey-plug-in' %}
+    {% render 'tokkey-hw-why' %}
     {% render 'tokkey-cost-compare' %}
     
     {% comment %} {% render 'tokkey-router-compare' %} {% endcomment %}
     {% comment %} {% render 'tokkey-early-access' %} {% endcomment %}
     {% render 'tokkey-deposit' %}
     {% render 'tokkey-everyday-tasks' %}
+    {% render 'tokkey-hw-specs' %}
   </main>
   {% render 'tokkey-footer' %}
   {% render 'tokkey-motion' %}
+  <script src="{{ 'tokkey-hardware.js' | asset_url }}" defer></script>
 </div>
 
 {% stylesheet %}

@@ -1,0 +1,52 @@
+{% doc %}
+  Renders three footage slots under "Meet Tokkey": a teardown, a live A/B run (same model and Mac, key
+  out then in) and a power and thermal clip. Render it right after tokkey-film.
+  Each slot is a <figure data-media-slot>. When a clip is ready, replace the poster <img> inside
+  .hw-film__frame with the <video> (or GIF <img>), then remove the hw-film--pending class, the play
+  button and the "In production" pill from that figure.
+  Styles live in assets/tokkey-hardware.css.
+
+  @example
+  {% render 'tokkey-hw-footage' %}
+{% enddoc %}
+
+<section class="hw hw-footage" aria-labelledby="hw-footage-title">
+  <div class="hw-c">
+    <h2 class="hw-h" id="hw-footage-title" data-tk-words>
+      <span>Renders</span> <span>are</span> <span>easy.</span>
+      <b>Footage</b> <b>is</b> <b>proof</b><i class="hw-dot">.</i>
+      <span class="hw-obj hw-obj--rec" aria-hidden="true"><i></i>REC</span>
+    </h2>
+    <p class="hw-lede" data-tk-reveal>Three clips are being shot on real Macs. The A/B runs one model on one Mac twice, first without the key and then with it.</p>
+
+    <div class="hw-film__grid">
+      <figure class="hw-film__slot hw-film--pending" data-tk-reveal data-media-slot="teardown">
+        <div class="hw-film__frame">
+          <img src="{{ 'tk-dp-key.webp' | asset_url }}" width="900" height="795" alt="Poster for the teardown clip: the Tokkey key and its window over the die" loading="lazy">
+          <span class="hw-film__play" aria-hidden="true"><i></i></span>
+          <span class="hw-film__pending hw-mono">In production</span>
+          <span class="hw-film__time hw-mono">0:48</span>
+        </div>
+        <figcaption><span class="hw-mono">Teardown</span><b>Inside the key: die, window, USB-C.</b></figcaption>
+      </figure>
+      <figure class="hw-film__slot hw-film--pending" data-tk-reveal data-media-slot="ab-run">
+        <div class="hw-film__frame">
+          <img src="{{ 'tk-s2-macro.webp' | asset_url }}" width="1680" height="1164" alt="Poster for the live A/B clip: Tokkey plugged into a MacBook" loading="lazy">
+          <span class="hw-film__play" aria-hidden="true"><i></i></span>
+          <span class="hw-film__pending hw-mono">In production</span>
+          <span class="hw-film__time hw-mono">1:12</span>
+        </div>
+        <figcaption><span class="hw-mono">Live A/B</span><b>A 20B model on a 24 GB MacBook, key out then in.</b></figcaption>
+      </figure>
+      <figure class="hw-film__slot hw-film--pending" data-tk-reveal data-media-slot="power">
+        <div class="hw-film__frame">
+          <img src="{{ 'tk-gl-desk.webp' | asset_url }}" width="1576" height="1051" alt="Poster for the power and thermal clip: a MacBook running Tokkey on a desk" loading="lazy">
+          <span class="hw-film__play" aria-hidden="true"><i></i></span>
+          <span class="hw-film__pending hw-mono">In production</span>
+          <span class="hw-film__time hw-mono">0:30</span>
+        </div>
+        <figcaption><span class="hw-mono">Power &amp; thermal</span><b>Wall meter and temperatures, idle to full decode.</b></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>

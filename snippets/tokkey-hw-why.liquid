@@ -1,0 +1,102 @@
+{% doc %}
+  Renders "Why not just software?" under "Local AI. Just plug in.": Tokkey against a software-only
+  runtime, the measured prefill/decode runs against other Mac runtimes, and the raw numbers with their
+  test conditions. Render it right after tokkey-plug-in.
+  Benchmark figures match the CES flyer and Kickstarter comparison sheet (Apple M5 Pro, 48 GB,
+  Qwen3.6-35B-A3B, 4-bit, single run). Keep the honest GGUF decode line and the methodology with them.
+  Styles live in assets/tokkey-hardware.css; behaviour in assets/tokkey-hardware.js.
+
+  @example
+  {% render 'tokkey-hw-why' %}
+{% enddoc %}
+
+<section class="hw hw-why" aria-labelledby="hw-why-title">
+  <div class="hw-c">
+    <h2 class="hw-h" id="hw-why-title" data-tk-words>
+      <span>Why</span> <span>not</span> <span>just</span>
+      <span class="hw-obj hw-obj--term" aria-hidden="true">$ <s>pip install</s><i></i></span>
+      <b>software?</b>
+    </h2>
+    <p class="hw-lede" data-tk-reveal>You can install a runtime in an afternoon. What you can't install is a scheduler that sits outside the apps competing for memory, follows the path from SSD to GPU, and ships with kernels tuned to your Mac.</p>
+
+    <div class="hw-why__grid">
+      <div data-tk-reveal>
+        <div class="hw-table-wrap">
+          <table class="hw-table">
+            <caption class="hw-sr">Tokkey compared with a software-only runtime</caption>
+            <thead><tr><th scope="col"></th><th scope="col">Software-only runtime</th><th scope="col" class="hw-table__tk">Tokkey</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Where scheduling runs</th><td>In the app, sharing the Mac with everything else</td><td class="hw-table__tk">On the key's own die</td></tr>
+              <tr><th scope="row">What it plans around</th><td>Its own process memory</td><td class="hw-table__tk">Memory, SSD and GPU together</td></tr>
+              <tr><th scope="row">When memory runs short</th><td>Pages, stalls or refuses to load</td><td class="hw-table__tk">Evicts by reuse, prefetches the next set</td></tr>
+              <tr><th scope="row">Same GGUF file, prefill</th><td>1,031 tok/s</td><td class="hw-table__tk">2,314 tok/s</td></tr>
+              <tr><th scope="row">Largest model on 48 GB</th><td>~35B class</td><td class="hw-table__tk">125B class</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="hw-why__aside" data-tk-reveal>
+        <div class="hw-stat hw-card">
+          <span class="hw-mono">Same GGUF file</span>
+          <b>2.2×</b>
+          <p>Prompt processing against Kapitsa. Same weights, same file, same Mac.</p>
+        </div>
+        <p class="hw-note"><b>Already happy with Ollama? Keep it.</b> Tokkey is for the models that don't fit in your memory, and the ones that only just fit and stall.</p>
+        <p class="hw-note"><b>Not a faster GPU.</b> The math runs on your Mac's chip at its own clock. Tokkey removes the waiting around it.</p>
+      </aside>
+    </div>
+
+    <div class="hw-bench">
+      <h3 class="hw-h3" data-tk-reveal>Same Mac, different engine <span class="hw-tag">M5 Pro · 48 GB · Qwen3.6-35B-A3B · 4-bit</span></h3>
+
+      <div class="hw-charts">
+        <figure class="hw-chart hw-card" data-tk-reveal>
+          <figcaption><span>Prompt processing (prefill)</span><span class="hw-mono hw-good">+26.2% vs Lily</span></figcaption>
+          <div class="hw-bar hw-bar--tk"><span>Tokkey</span><div class="hw-bar__track"><i style="--w:100%"></i></div><b>2,828</b></div>
+          <div class="hw-bar"><span>mlx-vlm</span><div class="hw-bar__track"><i style="--w:90.4%"></i></div><b>2,557</b></div>
+          <div class="hw-bar"><span>Lily</span><div class="hw-bar__track"><i style="--w:79.2%"></i></div><b>2,241</b></div>
+          <p class="hw-chart__foot hw-mono">Tokens per second · higher is better</p>
+        </figure>
+
+        <figure class="hw-chart hw-card" data-tk-reveal>
+          <figcaption><span>Generation (decode)</span><span class="hw-mono hw-good">+23.9% vs mlx-vlm</span></figcaption>
+          <div class="hw-bar hw-bar--tk"><span>Tokkey</span><div class="hw-bar__track"><i style="--w:100%"></i></div><b>114.0</b></div>
+          <div class="hw-bar"><span>Lily</span><div class="hw-bar__track"><i style="--w:94.7%"></i></div><b>108.0</b></div>
+          <div class="hw-bar"><span>mlx-vlm</span><div class="hw-bar__track"><i style="--w:80.8%"></i></div><b>92.1</b></div>
+          <p class="hw-chart__foot hw-mono">Tokens per second · higher is better</p>
+        </figure>
+
+        <figure class="hw-chart hw-chart--gguf hw-card" data-tk-reveal>
+          <figcaption><span>Same GGUF file, prefill</span><span class="hw-mono hw-good">2.2×</span></figcaption>
+          <div class="hw-bar hw-bar--tk"><span>Tokkey</span><div class="hw-bar__track"><i style="--w:100%"></i></div><b>2,314</b></div>
+          <div class="hw-bar"><span>Kapitsa</span><div class="hw-bar__track"><i style="--w:44.6%"></i></div><b>1,031</b></div>
+          <p class="hw-chart__honest"><b>Where we lose:</b> on this GGUF path Kapitsa decodes faster, 73.8 vs 67.3 tok/s. Tokkey's lead is prompt processing, which is most of the wait on long prompts and agent runs.</p>
+        </figure>
+      </div>
+
+      <details class="hw-raw hw-card">
+        <summary><span>Test conditions and raw numbers</span><span class="hw-mono">Open</span></summary>
+        <div class="hw-raw__body">
+          <ul>
+            <li><b>Machine:</b> Apple M5 Pro, 48 GB unified memory.</li>
+            <li><b>Model:</b> Qwen3.6-35B-A3B, 4-bit weights, batch 1, one run per runtime.</li>
+            <li><b>Formats:</b> each runtime used its own 4-bit format (MLX affine or GGUF Q4), so these numbers compare whole systems, not identical weights.</li>
+            <li><b>Half budget:</b> the same run with half the memory. Prefill 2,828 → 2,717 (96.1% kept), decode 114.0 → 82.2 (72.1% kept).</li>
+            <li><b>Model classes:</b> 125B class is Qwen3.5-122B-A10B, about 70 GB at 4-bit. Without Tokkey, a 48 GB Mac tops out around the 35B class.</li>
+          </ul>
+          <table class="hw-raw__table">
+            <thead><tr><th scope="col">Runtime</th><th scope="col">Prefill tok/s</th><th scope="col">Decode tok/s</th></tr></thead>
+            <tbody>
+              <tr><td>Tokkey · affine 4-bit</td><td>2,828</td><td>114.0</td></tr>
+              <tr><td>mlx-vlm · 4-bit</td><td>2,557</td><td>92.1</td></tr>
+              <tr><td>Lily · 4-bit</td><td>2,241</td><td>108.0</td></tr>
+              <tr><td>Tokkey · GGUF Q4</td><td>2,314</td><td>67.3</td></tr>
+              <tr><td>Kapitsa · same GGUF</td><td>1,031</td><td>73.8</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,95 @@
+{% doc %}
+  Renders the specification sheet at the end of the homepage, after the everyday-tasks gallery and
+  before the footer: the key, what it works with, what's in the box, validated models, and the memory
+  matrix (which model class runs on each Mac memory tier, with and without Tokkey).
+  Confirm warranty, box contents and operating temperature with supply chain before each launch.
+  Styles live in assets/tokkey-hardware.css.
+
+  @example
+  {% render 'tokkey-hw-specs' %}
+{% enddoc %}
+
+<section class="hw hw-specs" id="specs" aria-labelledby="hw-specs-title">
+  <div class="hw-c">
+    <h2 class="hw-h hw-h--lg" id="hw-specs-title" data-tk-words>
+      <span>Small</span> <span>enough</span> <span>to</span> <span>forget.</span>
+      <span class="hw-obj hw-obj--rule" aria-hidden="true">17.5 mm</span>
+      <b>Specified</b> <b>enough</b> <b>to</b> <b>trust</b><i class="hw-dot">.</i>
+    </h2>
+
+    <div class="hw-specs__grid">
+      <div class="hw-spec-card hw-card" data-tk-reveal>
+        <h4>The key</h4>
+        <dl>
+          <div><dt>Product</dt><dd>Tokkey USB-C AI Key</dd></div>
+          <div><dt>Scheduling die</dt><dd>Scheduler · prefetch · router</dd></div>
+          <div><dt>Connector</dt><dd>USB-C, works in Thunderbolt ports</dd></div>
+          <div><dt>Dimensions</dt><dd>17.5 × 13 × 13 mm</dd></div>
+          <div><dt>Weight</dt><dd>4.8 g</dd></div>
+          <div><dt>Body</dt><dd>Aluminum alloy</dd></div>
+          <div><dt>Power</dt><dd>1 W, bus-powered</dd></div>
+          <div><dt>Cooling</dt><dd>Passive, fanless</dd></div>
+          <div><dt>Operating</dt><dd>0–60 °C</dd></div>
+          <div><dt>Status light</dt><dd>Power · ready · running</dd></div>
+          <div><dt>Controls</dt><dd>None, managed in the app</dd></div>
+          <div><dt>Model storage</dt><dd>None, weights stay on the Mac</dd></div>
+        </dl>
+      </div>
+
+      <div class="hw-spec-card hw-card" data-tk-reveal>
+        <h4>Works with</h4>
+        <dl>
+          <div><dt>Mac</dt><dd>Apple silicon, M2 or later</dd></div>
+          <div><dt>Memory</dt><dd>16 GB unified or more</dd></div>
+          <div><dt>macOS</dt><dd>macOS 14 Sonoma or later</dd></div>
+          <div><dt>Storage</dt><dd>~200 MB for the app; models on demand</dd></div>
+          <div><dt>Account</dt><dd>Not needed for local use</dd></div>
+          <div><dt>Offline</dt><dd>Yes, once a model is installed</dd></div>
+          <div><dt>Local API</dt><dd>OpenAI-compatible endpoint</dd></div>
+          <div><dt>Agents</dt><dd>Claude Code, Codex via Agent Hub</dd></div>
+          <div><dt>Cost per token</dt><dd class="hw-green">$0 for local inference</dd></div>
+          <div><dt>Windows</dt><dd>Planned for a future release</dd></div>
+        </dl>
+      </div>
+
+      <div class="hw-spec-card hw-spec-card--box hw-card" data-tk-reveal>
+        <h4>In the box <span>and validated models</span></h4>
+        <ul class="hw-box">
+          <li><span>Tokkey AI Key</span><span class="hw-mono">×1</span></li>
+          <li><span>Quick Start Guide</span><span class="hw-mono">EN</span></li>
+          <li><span>Limited warranty</span><span class="hw-mono">1 year</span></li>
+        </ul>
+        <p class="hw-note">No built-in model. Not a USB storage drive. No subscription for local inference.</p>
+        <p class="hw-validated-title hw-mono">Validated models</p>
+        <table class="hw-validated">
+          <tbody>
+            <tr><td>Qwen3.5-9B</td><td>9B · dense</td><td>16 GB+</td></tr>
+            <tr><td>MiniCPM-V-4.7-35B-A3B</td><td>35B/3B · MoE</td><td>16 GB+</td></tr>
+            <tr><td>Qwen3.6-35B-A3B</td><td>35B/3B · MoE</td><td>16 GB+</td></tr>
+            <tr><td>Qwen3.8-27B</td><td>27B · dense</td><td>48 GB+</td></tr>
+            <tr><td>Qwen3.5-122B-A10B</td><td>122B/10B · MoE</td><td>48 GB+</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <figure class="hw-matrix hw-card" data-tk-reveal>
+      <div class="hw-matrix__head">
+        <h4>Which model fits <span>by Mac memory</span></h4>
+        <div class="hw-legend"><span><i class="hw-yes"></i>Runs</span><span><i class="hw-no"></i>Won't run</span><span class="hw-legend__order">Each cell: without, then with Tokkey</span></div>
+      </div>
+      <div class="hw-table-wrap">
+        <table>
+          <caption class="hw-sr">Model class that runs on each Mac memory tier, without and with Tokkey</caption>
+          <thead><tr><th scope="col">Mac memory</th><th scope="col">16 GB</th><th scope="col">24 GB</th><th scope="col">32 GB</th><th scope="col">48 GB</th><th scope="col">64 GB</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">35B class</th><td><i class="hw-no"></i><i class="hw-yes"></i></td><td><i class="hw-no"></i><i class="hw-yes"></i></td><td><i class="hw-yes"></i><i class="hw-yes"></i></td><td><i class="hw-yes"></i><i class="hw-yes"></i></td><td><i class="hw-yes"></i><i class="hw-yes"></i></td></tr>
+            <tr><th scope="row">74B class</th><td><i class="hw-no"></i><i class="hw-no"></i></td><td><i class="hw-no"></i><i class="hw-no"></i></td><td><i class="hw-no"></i><i class="hw-yes"></i></td><td><i class="hw-no"></i><i class="hw-yes"></i></td><td><i class="hw-no"></i><i class="hw-yes"></i></td></tr>
+            <tr><th scope="row">125B class</th><td><i class="hw-no"></i><i class="hw-no"></i></td><td><i class="hw-no"></i><i class="hw-no"></i></td><td><i class="hw-no"></i><i class="hw-no"></i></td><td><i class="hw-no"></i><i class="hw-yes"></i></td><td><i class="hw-no"></i><i class="hw-yes"></i></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figcaption>On any Mac, Tokkey cuts local-model memory use by at least 50%.</figcaption>
+    </figure>
+  </div>
+</section>
